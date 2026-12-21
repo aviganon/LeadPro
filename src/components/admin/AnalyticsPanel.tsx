@@ -17,6 +17,26 @@ interface Analytics {
   last30Visits: number; registeredTotal: number; newToday: number
   series: { day: string; visits: number; unique: number; registered: number }[]
   recent: Recent[]
+  breakdown?: { tz: { k: string; n: number }[]; referrer: { k: string; n: number }[]; device: { k: string; n: number }[] }
+}
+
+function TopList({ title, items, fmt }: { title: string; items: { k: string; n: number }[]; fmt?: (k: string) => string }) {
+  const max = Math.max(1, ...items.map((i) => i.n))
+  return (
+    <div className="rounded-2xl border border-border bg-background p-3">
+      <div className="text-xs font-medium text-muted-foreground mb-2">{title}</div>
+      {items.length === 0 ? <div className="text-xs text-muted-foreground">אין נתונים</div> : (
+        <div className="space-y-1.5">
+          {items.map((i) => (
+            <div key={i.k} className="text-sm">
+              <div className="flex justify-between gap-2"><span className="truncate">{fmt ? fmt(i.k) : i.k}</span><span className="tabular-nums text-muted-foreground">{i.n}</span></div>
+              <div className="h-1.5 rounded-full bg-muted overflow-hidden"><div className="h-full bg-primary/70" style={{ width: `${(i.n / max) * 100}%` }} /></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 function pageLabel(p: string): string {
@@ -27,6 +47,21 @@ function pageLabel(p: string): string {
   if (p.startsWith('/auth')) return 'התחברות'
   return p
 }
+// מדינה לפי אזור הזמן של הדפדפן — מקומי, בלי לשלוח IP לשירות חיצוני.
+const TZ_COUNTRY: Record<string, string> = {
+  'Asia/Jerusalem': '🇮🇱 ישראל', 'Asia/Tel_Aviv': '🇮🇱 ישראל', 'Asia/Hebron': '🇵🇸 שטחים', 'Asia/Gaza': '🇵🇸 שטחים',
+  'America/New_York': '🇺🇸 ארה״ב', 'America/Chicago': '🇺🇸 ארה״ב', 'America/Denver': '🇺🇸 ארה״ב', 'America/Los_Angeles': '🇺🇸 ארה״ב', 'America/Phoenix': '🇺🇸 ארה״ב',
+  'America/Toronto': '🇨🇦 קנדה', 'America/Vancouver': '🇨🇦 קנדה', 'America/Sao_Paulo': '🇧🇷 ברזיל', 'America/Mexico_City': '🇲🇽 מקסיקו', 'America/Argentina/Buenos_Aires': '🇦🇷 ארגנטינה',
+  'Europe/London': '🇬🇧 בריטניה', 'Europe/Paris': '🇫🇷 צרפת', 'Europe/Berlin': '🇩🇪 גרמניה', 'Europe/Madrid': '🇪🇸 ספרד', 'Europe/Rome': '🇮🇹 איטליה',
+  'Europe/Amsterdam': '🇳🇱 הולנד', 'Europe/Moscow': '🇷🇺 רוסיה', 'Europe/Kiev': '🇺🇦 אוקראינה', 'Europe/Kyiv': '🇺🇦 אוקראינה', 'Europe/Istanbul': '🇹🇷 טורקיה',
+  'Europe/Athens': '🇬🇷 יוון', 'Asia/Nicosia': '🇨🇾 קפריסין', 'Asia/Dubai': '🇦🇪 איחוד האמירויות', 'Asia/Amman': '🇯🇴 ירדן', 'Africa/Cairo': '🇪🇬 מצרים',
+  'Asia/Kolkata': '🇮🇳 הודו', 'Asia/Shanghai': '🇨🇳 סין', 'Asia/Tokyo': '🇯🇵 יפן', 'Australia/Sydney': '🇦🇺 אוסטרליה', 'Africa/Johannesburg': '🇿🇦 דרום אפריקה',
+}
+function countryOf(tz: string): string {
+  if (!tz) return '—'
+  return TZ_COUNTRY[tz] ?? tz.split('/')[0].replace('America', 'אמריקה').replace('Europe', 'אירופה').replace('Asia', 'אסיה').replace('Africa', 'אפריקה')
+}
+
 function refLabel(r: string): string {
   if (!r) return 'ישיר'
   try { return new URL(r).hostname.replace(/^www\./, '') } catch { return r.slice(0, 24) }
@@ -86,7 +121,7 @@ export function AnalyticsPanel() {
 
         <div className="flex items-start gap-2 text-xs text-muted-foreground bg-muted/40 rounded-2xl p-3">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
-          <span>הספירה <b>לא כוללת אותך</b> (המנהל). משתמש רשום נספר פעם אחת לפי החשבון (גם בכמה מכשירים); מבקר לא-רשום נספר לפי מכשיר. &quot;ביקור&quot; = רצף פעילות; פער של מעל 10 דקות פותח ביקור חדש.</span>
+          <span>הספירה <b>לא כוללת אותך</b> — לא את החשבון שלך ולא אף מכשיר שבו נכנסת פעם כמנהל. <b>רובוטים</b> של גוגל/בינג מסוננים. משתמש רשום נספר פעם אחת לפי החשבון; מבקר לא-רשום — לפי מכשיר. &quot;ביקור&quot; = רצף פעילות; פער של מעל 10 דקות פותח ביקור חדש. הנתונים נאספים מ-21.12 ואילך.</span>
         </div>
 
         {err ? (
@@ -118,6 +153,15 @@ export function AnalyticsPanel() {
               </div>
             </div>
 
+            {/* פילוחים — 30 יום, מבקרים ייחודיים */}
+            {data.breakdown && (
+              <div className="grid sm:grid-cols-3 gap-3">
+                <TopList title="🌍 מאיפה (מדינה)" items={data.breakdown.tz} fmt={countryOf} />
+                <TopList title="🔗 איך הגיעו (מקור)" items={data.breakdown.referrer} />
+                <TopList title="📱 מכשירים" items={data.breakdown.device} />
+              </div>
+            )}
+
             {/* ביקורים אחרונים */}
             <div>
               <div className="text-sm font-medium mb-2 flex items-center gap-1.5"><Clock className="w-4 h-4 text-primary" />ביקורים אחרונים</div>
@@ -145,7 +189,7 @@ export function AnalyticsPanel() {
                         <td className="p-2 whitespace-nowrap tabular-nums">{dur(r.durationSec)}</td>
                         <td className="p-2 whitespace-nowrap">{pageLabel(r.firstPage)} {r.pages > 1 ? `+${r.pages - 1}` : ''}</td>
                         <td className="p-2 whitespace-nowrap text-muted-foreground">{r.device} · {r.browser}</td>
-                        <td className="p-2 whitespace-nowrap text-muted-foreground">{r.tz || '—'}</td>
+                        <td className="p-2 whitespace-nowrap text-muted-foreground" title={r.tz}>{countryOf(r.tz)}</td>
                         <td className="p-2 whitespace-nowrap text-muted-foreground">{refLabel(r.referrer)}</td>
                       </tr>
                     ))}

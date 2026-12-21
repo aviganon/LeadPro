@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import { useLocale } from '@/context/LocaleContext'
 import { useGameSession } from '@/hooks/useGameSession'
@@ -29,7 +29,7 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-export function Memory({ pairs }: { pairs: MemoryPair[] }) {
+export function Memory({ pairs, onComplete }: { pairs: MemoryPair[]; onComplete?: (correct: number, total: number, score: number) => void }) {
   const { t } = useLocale()
   const session = useGameSession()
 
@@ -47,9 +47,16 @@ export function Memory({ pairs }: { pairs: MemoryPair[] }) {
   const [busy, setBusy] = useState(false)
   const [nonce, setNonce] = useState(0)
 
-  if (pairs.length === 0) return null
-
   const allMatched = matched.length === tiles.length && tiles.length > 0
+  // דיווח סיום פעם אחת (אחרי שהניקוד התעדכן) — צובר כוכבים ורצף
+  const firedRef = useRef(false)
+  useEffect(() => {
+    if (!allMatched || firedRef.current) return
+    firedRef.current = true
+    onComplete?.(session.correct, pairs.length, session.score)
+  }, [allMatched, onComplete, session.correct, session.score, pairs.length])
+
+  if (pairs.length === 0) return null
 
   const onFlip = (tile: Tile) => {
     if (busy || flipped.includes(tile.id) || matched.includes(tile.id)) return
@@ -77,6 +84,7 @@ export function Memory({ pairs }: { pairs: MemoryPair[] }) {
   }
 
   const restart = () => {
+    firedRef.current = false
     setFlipped([]); setMatched([]); setBusy(false); session.reset(); setNonce((n) => n + 1)
   }
 

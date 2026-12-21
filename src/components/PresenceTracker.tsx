@@ -13,6 +13,8 @@ export function PresenceTracker() {
   const pathname = usePathname()
 
   useEffect(() => {
+    // מכשיר של מנהל — מסמנים לצמיתות כ"פנימי" כדי שלא ייספר כמבקר
+    if (user?.role === 'admin') { try { window.localStorage.setItem('apex_internal', '1') } catch { /* ignore */ } }
     const beat = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
         void sendHeartbeat(user?.name ?? null, pathname || '/')

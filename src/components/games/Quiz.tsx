@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, X, RotateCcw, ArrowLeft, Trophy, Loader2 } from 'lucide-react'
+import { Check, X, RotateCcw, ArrowLeft, Trophy, Loader2, Share2 } from 'lucide-react'
 import { useLocale } from '@/context/LocaleContext'
 import { useGameSession } from '@/hooks/useGameSession'
 import { Button } from '@/components/ui/button'
@@ -12,6 +12,7 @@ import { burstConfetti } from '@/lib/confetti'
 import { praiseAloud, cheerAloud } from '@/lib/speech'
 import { submitScore } from '@/lib/leaderboard'
 import { getSavedName, saveName } from '@/lib/device'
+import { shareScore } from '@/lib/share'
 import type { Question } from '@/types'
 
 /** מערבב מערך (Fisher–Yates) */
@@ -136,9 +137,14 @@ export function Quiz({
           )
         )}
 
-        <Button onClick={restart} variant={leaderboardScope && !saved ? 'outline' : 'default'} className="rounded-2xl">
-          <RotateCcw className="w-4 h-4 ml-2" />{t('game.again')}
-        </Button>
+        <div className="flex items-center justify-center gap-3 flex-wrap">
+          <Button onClick={restart} variant={leaderboardScope && !saved ? 'outline' : 'default'} className="rounded-2xl">
+            <RotateCcw className="w-4 h-4 ml-2" />{t('game.again')}
+          </Button>
+          <Button onClick={() => void shareScore(session.score)} variant="outline" className="rounded-2xl border-success/40 text-success hover:bg-success/10">
+            <Share2 className="w-4 h-4 ml-2" />שתפו
+          </Button>
+        </div>
       </div>
     )
   }

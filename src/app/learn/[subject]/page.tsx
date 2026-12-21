@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import * as Icons from 'lucide-react'
-import { ArrowRight, ArrowLeft, Loader2, Gamepad2, FileQuestion, BookOpen, Sparkles, Trophy, Target, ClipboardCheck, Calculator, Star } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Loader2, Gamepad2, FileQuestion, BookOpen, Sparkles, Trophy, Target, ClipboardCheck, Calculator, Star, Flame } from 'lucide-react'
 import { useLocale, pickLang } from '@/context/LocaleContext'
 import { LangToggle } from '@/components/LangToggle'
 import { UserMenu } from '@/components/UserMenu'
@@ -22,7 +22,7 @@ import { GUIDED_SOLUTIONS } from '@/lib/guidedSolutions'
 import { levelTheme } from '@/lib/levelTheme'
 import { getSubjectBySlug, getGames, getQuestions, getMaterials } from '@/lib/db'
 import { examScopeFor } from '@/lib/leaderboard'
-import { getSubjectProgress, addQuizResult, addExamResult, readinessPct, readinessFromExam, getStars, type SubjectProgress } from '@/lib/localProgress'
+import { getSubjectProgress, addQuizResult, addExamResult, readinessPct, readinessFromExam, getStars, getStreak, type SubjectProgress } from '@/lib/localProgress'
 import { getSavedName } from '@/lib/device'
 import { APP_NAME, APP_LOGO, gradeLabel } from '@/lib/constants'
 import type { Subject, Game, Question, Material } from '@/types'
@@ -78,8 +78,9 @@ export default function SubjectHub() {
 
   // מצב כיתות צעירות (א'–ב') — תצוגה ידידותית, משחקית, עם ארנק כוכבים
   const [stars, setStars] = useState(0)
+  const [streak, setStreak] = useState(0)
   const [showTutor, setShowTutor] = useState(false)
-  useEffect(() => { setStars(getStars()) }, [activeGame, loading])
+  useEffect(() => { setStars(getStars()); setStreak(getStreak().streak) }, [activeGame, loading])
 
   useEffect(() => {
     let active = true
@@ -245,12 +246,23 @@ export default function SubjectHub() {
                       <h1 className="text-3xl font-extrabold font-display leading-tight">{subjName}</h1>
                       <p className="text-muted-foreground">היי! בואו נשחק ונלמד 🎈</p>
                     </div>
-                    <div className="sm:mr-auto flex items-center gap-3 px-5 py-3 rounded-3xl bg-amber-400/20 text-amber-600 border border-amber-400/40">
-                      <Star className="w-8 h-8 fill-current" />
-                      <div className="leading-none">
-                        <div className="text-3xl font-extrabold tabular-nums">{stars}</div>
-                        <div className="text-xs mt-1">כוכבים שלי</div>
+                    <div className="sm:mr-auto flex items-center gap-2 flex-wrap">
+                      <div className="flex items-center gap-3 px-5 py-3 rounded-3xl bg-amber-400/20 text-amber-600 border border-amber-400/40">
+                        <Star className="w-8 h-8 fill-current" />
+                        <div className="leading-none">
+                          <div className="text-3xl font-extrabold tabular-nums">{stars}</div>
+                          <div className="text-xs mt-1">כוכבים שלי</div>
+                        </div>
                       </div>
+                      {streak > 0 && (
+                        <div className="flex items-center gap-2 px-4 py-3 rounded-3xl bg-orange-400/20 text-orange-600 border border-orange-400/40">
+                          <Flame className="w-7 h-7 fill-current" />
+                          <div className="leading-none">
+                            <div className="text-2xl font-extrabold tabular-nums">{streak}</div>
+                            <div className="text-xs mt-1">ימים ברצף</div>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

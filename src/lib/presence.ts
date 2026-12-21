@@ -12,6 +12,8 @@ export async function sendHeartbeat(name: string | null, page: string): Promise<
             lang: navigator.language || '',
             tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
             screen: `${window.screen?.width ?? 0}x${window.screen?.height ?? 0}`,
+            // מכשיר שבו נכנס פעם מנהל — מסומן "פנימי" ולא נספר בסטטיסטיקה (גם כשלא מחובר)
+            internal: (() => { try { return window.localStorage.getItem('apex_internal') === '1' } catch { return false } })(),
           }
         : {}
     await fetch('/api/presence', {

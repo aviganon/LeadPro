@@ -101,6 +101,39 @@ export function addStars(n: number): number {
   return total
 }
 
+// ===== רצף ימים (streak) — כמה ימים ברצף שיחקו לפחות משחק אחד =====
+const PLAY_KEY = 'apex_play'
+interface PlayState { lastDay: string; streak: number; best: number }
+
+function dayKey(offsetDays = 0): string {
+  const d = new Date(Date.now() - offsetDays * 86_400_000)
+  // יום מקומי (לא UTC) — כך שחצות אצל המשתמש היא גבול היום
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+function readPlay(): PlayState {
+  if (typeof window === 'undefined') return { lastDay: '', streak: 0, best: 0 }
+  try { return { lastDay: '', streak: 0, best: 0, ...JSON.parse(window.localStorage.getItem(PLAY_KEY) ?? '{}') } }
+  catch { return { lastDay: '', streak: 0, best: 0 } }
+}
+
+/** רושם שהיום שיחקו. מחזיר את הרצף הנוכחי והאם זה היום הראשון שנספר היום. נקרא רק מאירועים (לא ב-render). */
+export function recordPlayDay(): { streak: number; best: number; isNewDay: boolean } {
+  const s = readPlay()
+  const today = dayKey(0)
+  if (s.lastDay === today) return { streak: s.streak, best: s.best, isNewDay: false }
+  const streak = s.lastDay === dayKey(1) ? s.streak + 1 : 1
+  const best = Math.max(s.best, streak)
+  try { window.localStorage.setItem(PLAY_KEY, JSON.stringify({ lastDay: today, streak, best })) } catch { /* ignore */ }
+  return { streak, best, isNewDay: true }
+}
+
+/** הרצף הנוכחי לתצוגה (0 אם הרצף נשבר — לא שיחקו היום ולא אתמול). נקרא רק מ-effect/אירוע. */
+export function getStreak(): { streak: number; best: number } {
+  const s = readPlay()
+  const alive = s.lastDay === dayKey(0) || s.lastDay === dayKey(1)
+  return { streak: alive ? s.streak : 0, best: s.best }
+}
+
 /** סיכום גלובלי על פני כל המקצועות — לתצוגה במסך הבית. */
 export function getGlobalStats(): { points: number; answered: number; subjects: number } {
   const s = read()

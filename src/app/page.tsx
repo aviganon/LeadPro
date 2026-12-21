@@ -9,11 +9,11 @@ import { LangToggle } from '@/components/LangToggle'
 import { UserMenu } from '@/components/UserMenu'
 import { LearningBackground } from '@/components/LearningBackground'
 import { LEVEL_THEME } from '@/lib/levelTheme'
-import { getGlobalStats, getStars } from '@/lib/localProgress'
+import { getGlobalStats, getStars, getStreak } from '@/lib/localProgress'
 import { LEVELS, APP_LOGO, APP_NAME } from '@/lib/constants'
 import {
   Gamepad2, Sparkles, GraduationCap, ArrowLeft, ArrowRight, FileQuestion,
-  Trophy, Brain, Star, Target, Compass, MousePointerClick, Award, type LucideIcon,
+  Trophy, Brain, Star, Target, Compass, MousePointerClick, Award, Flame, type LucideIcon,
 } from 'lucide-react'
 
 // ===== עזרי אנימציה =====
@@ -122,10 +122,10 @@ export default function HomePage() {
   const word = words[wi % words.length]
 
   // התקדמות אישית (עובד גם בלי הרשמה)
-  const [stats, setStats] = useState({ points: 0, answered: 0, subjects: 0 })
+  const [stats, setStats] = useState({ points: 0, answered: 0, subjects: 0, streak: 0 })
   // eslint-disable-next-line react-hooks/set-state-in-effect -- post-hydration read from localStorage
-  useEffect(() => { const g = getGlobalStats(); setStats({ ...g, points: getStars() + g.points }) }, [])
-  const hasProgress = stats.answered > 0 || stats.subjects > 0
+  useEffect(() => { const g = getGlobalStats(); setStats({ ...g, points: getStars() + g.points, streak: getStreak().streak }) }, [])
+  const hasProgress = stats.answered > 0 || stats.subjects > 0 || stats.points > 0
 
   const features: { icon: LucideIcon; title: string; desc: string; color: string }[] = [
     { icon: Gamepad2, title: t('home.f1Title'), desc: t('home.f1Desc'), color: 'text-primary bg-primary/10' },
@@ -220,6 +220,7 @@ export default function HomePage() {
                 <div className="gradient-card rounded-3xl border border-border p-6 flex flex-wrap items-center justify-around gap-6 text-center">
                   <div className="flex items-center gap-2 font-bold font-display text-lg"><Target className="w-5 h-5 text-primary" />ההתקדמות שלך</div>
                   <Stat value={stats.points} label="נקודות" icon={Star} />
+                  <Stat value={stats.streak} label="ימים ברצף 🔥" icon={Flame} />
                   <Stat value={stats.answered} label="שאלות שתרגלת" icon={FileQuestion} />
                   <Stat value={stats.subjects} label="מקצועות" icon={GraduationCap} />
                 </div>

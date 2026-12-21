@@ -7,11 +7,14 @@ import { parseUA } from '@/lib/ua'
 
 // פער זמן שמעליו פעימת לב נחשבת לביקור חדש (ולא המשך של הקיים).
 const SESSION_GAP_MS = 10 * 60 * 1000
+// רובוטים של מנועי חיפוש מריצים JavaScript ושולחים פעימות — לא סופרים אותם כמבקרים.
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|python-requests|curl|wget/i
 
 // POST /api/presence — פעימת לב לנוכחות בזמן אמת. ציבורי (אנונימי לפי מזהה מכשיר),
 // משתמש מחובר מסומן "מאומת". נכתב בשרת (Admin SDK).
 export async function POST(req: NextRequest) {
   const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'anon'
+  if (BOT_UA.test(req.headers.get('user-agent') || '')) return NextResponse.json({ ok: true, ignored: 'bot' })
   const rl = await rateLimitCheck(ip, 'presence')
   if (!rl.ok) return rateLimitResponse(rl)
 
@@ -47,6 +50,7 @@ export async function POST(req: NextRequest) {
   const lang = (body as { lang?: string }).lang?.toString().slice(0, 20) || ''
   const tz = (body as { tz?: string }).tz?.toString().slice(0, 40) || ''
   const screen = (body as { screen?: string }).screen?.toString().slice(0, 15) || ''
+  const internal = (body as { internal?: boolean }).internal === true
 
   try {
     const db = getAdminFirestore()
@@ -82,7 +86,7 @@ export async function POST(req: NextRequest) {
         beats: 1,
         firstPage: page,
         pages: [page],
-        device, browser, os, lang, tz, screen, referrer, ip,
+        device, browser, os, lang, tz, screen, referrer, ip, internal,
         day: new Date(nowMs).toISOString().slice(0, 10),
       })
     }
@@ -94,6 +98,7 @@ export async function POST(req: NextRequest) {
       name: clientName || null,
       page,
       visitId,
+      internal,
       lastSeen: FieldValue.serverTimestamp(),
     }, { merge: true })
 

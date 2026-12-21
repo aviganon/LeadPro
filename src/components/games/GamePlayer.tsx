@@ -8,9 +8,10 @@ import { SentenceGame, OrderSentence, type SentenceMode } from './SentenceGame'
 import { RhymeGame, SyllableGame } from './RhymeSyllableGame'
 import type { ReadCategory, ReadSentence, RhymeWord, SyllableWord } from '@/lib/readingContent'
 import type { Game, Question } from '@/types'
-import { addStars, addQuizResult } from '@/lib/localProgress'
+import { addStars, addQuizResult, recordPlayDay } from '@/lib/localProgress'
 import { incrementUserStars } from '@/lib/db'
 import { useAuth } from '@/context/AuthContext'
+import { toast } from 'sonner'
 
 /**
  * מציג משחק לפי הסוג שלו. תצורת המשחק נשמרת ב-game.config:
@@ -28,6 +29,12 @@ export function GamePlayer({ game, questionBank }: { game: Game; questionBank: Q
     addStars(score)
     if (game.subjectId) addQuizResult(game.subjectId, correct, total, score)
     if (user && score > 0) void incrementUserStars(user.id, score, 1).catch(() => { /* offline — נשמר מקומית */ })
+    // רצף ימים — חוגגים בפעם הראשונה בכל יום
+    const play = recordPlayDay()
+    if (play.isNewDay) {
+      if (play.streak >= 2) toast(`🔥 ${play.streak} ימים ברצף!`, { description: play.streak >= play.best ? 'שיא חדש! כל הכבוד!' : 'תחזרו גם מחר כדי להמשיך את הרצף' })
+      else toast('🌱 התחלתם רצף חדש!', { description: 'שחקו גם מחר — והרצף יגדל' })
+    }
   }
 
   if (game.type === 'flashcards') {
@@ -37,7 +44,7 @@ export function GamePlayer({ game, questionBank }: { game: Game; questionBank: Q
 
   if (game.type === 'memory') {
     const pairs = (config.pairs as MemoryPair[] | undefined) ?? []
-    return <Memory pairs={pairs} />
+    return <Memory pairs={pairs} onComplete={finish} />
   }
 
   if (game.type === 'reading') {

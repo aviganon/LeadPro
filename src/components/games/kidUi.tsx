@@ -1,10 +1,11 @@
 'use client'
 
-import { Star, Flame, Sparkles, RotateCcw } from 'lucide-react'
+import { Star, Flame, Sparkles, RotateCcw, Share2 } from 'lucide-react'
 import { useLocale } from '@/context/LocaleContext'
 import { Button } from '@/components/ui/button'
 import type { GameSession } from '@/hooks/useGameSession'
 import { VoiceToggle } from './VoiceToggle'
+import { shareScore } from '@/lib/share'
 
 /** קריאה בסיום משחק: (correct, total, score). */
 export interface ReadingDone { (correct: number, total: number, score: number): void }
@@ -71,7 +72,12 @@ export function DoneScreen({ message, score, correct, total, wallet, onRestart }
         <Sparkles className="w-6 h-6" />
         <span>עכשיו יש לך {wallet} כוכבים!</span>
       </div>
-      <Button onClick={onRestart} size="lg" className="rounded-2xl text-lg"><RotateCcw className="w-5 h-5 ml-2" />{t('game.again')}</Button>
+      <div className="flex items-center justify-center gap-3 flex-wrap">
+        <Button onClick={onRestart} size="lg" className="rounded-2xl text-lg"><RotateCcw className="w-5 h-5 ml-2" />{t('game.again')}</Button>
+        <Button onClick={() => void shareScore(wallet)} size="lg" variant="outline" className="rounded-2xl text-lg border-success/40 text-success hover:bg-success/10">
+          <Share2 className="w-5 h-5 ml-2" />שתפו בוואטסאפ
+        </Button>
+      </div>
     </div>
   )
 }

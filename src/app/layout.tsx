@@ -25,11 +25,30 @@ const fredoka = Fredoka({
   variable: '--font-display',
 })
 
+const SITE_URL = 'https://apexleads.vip'
+const SHARE_TITLE = `${APP_NAME} — לומדים תוך כדי משחק 🎮`
+const SHARE_DESC = 'משחקי לימוד בחינם לכיתות א׳–י״ב ולסטודנטים: קריאה עם ניקוד, חשבון, אנגלית, הכנה למבחני מה״ט. בלי הרשמה — נכנסים ומשחקים!'
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: `${APP_NAME} — לומדים תוך כדי משחק`,
   description: APP_DESCRIPTION,
   generator: APP_NAME,
-  keywords: ['לימוד', 'משחקים', 'תלמידים', 'סטודנטים', 'חשבון', 'אנגלית', 'תרגול', 'AI', APP_NAME],
+  keywords: ['לימוד', 'משחקים', 'משחקי לימוד', 'לימוד קריאה', 'כיתה א', 'ניקוד', 'חשבון', 'אנגלית', 'תרגול', 'מבחני מהט', 'הנדסאים', APP_NAME],
+  alternates: { canonical: '/' },
+  openGraph: {
+    type: 'website',
+    url: SITE_URL,
+    siteName: APP_NAME,
+    locale: 'he_IL',
+    title: SHARE_TITLE,
+    description: SHARE_DESC,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: SHARE_TITLE,
+    description: SHARE_DESC,
+  },
   authors: [{ name: `${APP_NAME} Team` }],
   manifest: '/manifest.json',
   icons: {
