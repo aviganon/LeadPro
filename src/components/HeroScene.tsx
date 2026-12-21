@@ -92,11 +92,11 @@ export function HeroScene() {
         </div>
         {/* ינשופי עף מדי פעם */}
         <div className="fly-across absolute top-[42%] w-16 md:w-24" style={{ animationDuration: '22s', animationDelay: '-6s' }}>
-          <div className="float-y" style={{ animationDuration: '2.4s' }}><Art name="sprite_owl_fly" fallback="🦉" className="h-auto w-full" /></div>
+          <div className="float-y" style={{ animationDuration: '2.4s' }}><Art name="sprite_owl_fly" fallback="🦉" className="h-auto w-full -scale-x-100" /></div>
         </div>
         {/* סירה שטה */}
         <div className="sail absolute bottom-[9%] w-14 md:w-20">
-          <div className="rock"><Art name="sprite_boat" fallback="⛵" className="h-auto w-full" /></div>
+          <div className="rock"><Art name="sprite_boat" fallback="⛵" className="h-auto w-full -scale-x-100" /></div>
         </div>
         {/* פרפרים */}
         <div className="butterfly absolute bottom-[32%] left-[38%] w-8 md:w-10"><Art name="sprite_butterfly" fallback="🦋" className="h-auto w-full" /></div>
