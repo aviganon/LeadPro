@@ -42,7 +42,7 @@ export default function AdminPage() {
               <img
                 src={APP_LOGO}
                 alt={`${APP_NAME} Logo`}
-                className="w-9 h-9 rounded-lg shadow-md object-cover"
+                className="w-10 h-10 object-contain drop-shadow"
                 width={36}
                 height={36}
               />

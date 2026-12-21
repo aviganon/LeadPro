@@ -4,7 +4,7 @@ export const APP_NAME = 'ApexLeads'
 export const APP_TAGLINE = 'לומדים תוך כדי משחק'
 export const APP_DESCRIPTION =
   'פלטפורמת למידה ומשחקים לתלמידים וסטודנטים — בוחרים רמה, כיתה ומקצוע ומקבלים משחקים, שאלות תרגול וחומרי עזר חכמים.'
-export const APP_LOGO = '/logo-apexleads.jpg'
+export const APP_LOGO = '/logo.png'
 
 // ========== LEVELS ==========
 export const LEVELS = [

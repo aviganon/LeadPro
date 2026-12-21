@@ -18,7 +18,7 @@ export function SiteHeader({ children }: { children?: React.ReactNode }) {
       <div className="container mx-auto flex h-16 items-center justify-between gap-2 px-4 sm:px-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={APP_LOGO} alt="" className="h-9 w-9 rounded-2xl object-cover shadow-md transition-transform group-hover:-rotate-6" width={36} height={36} />
+          <img src={APP_LOGO} alt="" className="h-11 w-11 object-contain drop-shadow-md transition-transform group-hover:-rotate-6" width={44} height={44} />
           <span className="leading-none">
             <span className="block font-display text-lg font-bold">{APP_NAME}</span>
             <span className="hidden text-[10px] font-semibold text-primary sm:block">לומדים עד הפסגה</span>

@@ -79,7 +79,7 @@ function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
         <Link href="/" className="flex items-center gap-2.5 group shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={APP_LOGO} alt="" className="w-10 h-10 rounded-2xl shadow-md object-cover group-hover:rotate-[-6deg] transition-transform" width={40} height={40} />
+          <img src={APP_LOGO} alt="" className="w-12 h-12 object-contain drop-shadow-md group-hover:rotate-[-6deg] transition-transform" width={48} height={48} />
           <span className="leading-none">
             <span className="block text-xl font-bold font-display text-[var(--ink)]">{APP_NAME}</span>
             <span className="hidden sm:block text-[11px] font-semibold text-[var(--plum)]">לומדים עד הפסגה</span>

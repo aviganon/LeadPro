@@ -56,7 +56,7 @@ export function OnlinePanel() {
       const who = r.verified ? (r.name || 'משתמש רשום') : 'מבקר אנונימי'
       toast(`👋 ${who} נכנס/ה`, { description: 'מישהו מחובר עכשיו' })
       if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try { new Notification('ApexLeads — מישהו נכנס', { body: `${who} מחובר/ת עכשיו`, icon: '/logo-apexleads.jpg' }) } catch { /* ignore */ }
+        try { new Notification('ApexLeads — מישהו נכנס', { body: `${who} מחובר/ת עכשיו`, icon: '/logo.png' }) } catch { /* ignore */ }
       }
     }
     prevIds.current = currentIds

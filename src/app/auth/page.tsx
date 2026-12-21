@@ -97,7 +97,7 @@ function AuthPageContent() {
       <div className="hidden lg:flex lg:w-1/2 relative">
         <div className="relative z-10 flex flex-col justify-center px-14 text-white [text-shadow:0_2px_14px_rgb(29_43_83/0.6)]">
           <Link href="/" className="flex items-center gap-3 mb-10">
-            <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-14 h-14 rounded-2xl shadow-lg object-cover bg-white" width={56} height={56} />
+            <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-16 h-16 object-contain drop-shadow-lg" width={64} height={64} />
             <span className="text-3xl font-bold font-display">{APP_NAME}</span>
           </Link>
           <h1 className="text-5xl font-black mb-4 leading-tight font-display">לומדים<br /><span className="text-[var(--sun)]">עד הפסגה</span> 🏔️</h1>
@@ -117,7 +117,7 @@ function AuthPageContent() {
       <div className="flex-1 flex items-center justify-center p-5 sm:p-8">
         <div className="relative w-full max-w-md animate-scale-in pt-24">
           <Link href="/" className="lg:hidden absolute top-0 inset-x-0 flex items-center gap-2 justify-center text-white [text-shadow:0_2px_10px_rgb(29_43_83/0.7)]">
-            <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-11 h-11 rounded-2xl shadow-md object-cover bg-white" width={44} height={44} />
+            <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-12 h-12 object-contain drop-shadow-md" width={48} height={48} />
             <span className="text-2xl font-bold font-display">{APP_NAME}</span>
           </Link>
 
