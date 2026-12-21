@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   description: APP_DESCRIPTION,
   generator: APP_NAME,
   keywords: ['לימוד', 'משחקים', 'משחקי לימוד', 'לימוד קריאה', 'כיתה א', 'ניקוד', 'חשבון', 'אנגלית', 'תרגול', 'מבחני מהט', 'הנדסאים', APP_NAME],
-  alternates: { canonical: '/' },
+
   openGraph: {
     type: 'website',
     url: SITE_URL,
