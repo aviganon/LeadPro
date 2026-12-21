@@ -14,6 +14,7 @@ import { GamePlayer } from '@/components/games/GamePlayer'
 import { Quiz } from '@/components/games/Quiz'
 import { Exam } from '@/components/games/Exam'
 import { AiTutor } from '@/components/AiTutor'
+import { SuggestContentButton } from '@/components/SuggestContentButton'
 import { Leaderboard } from '@/components/Leaderboard'
 import { StudyReference } from '@/components/StudyReference'
 import { LearningBackground } from '@/components/LearningBackground'
@@ -308,6 +309,9 @@ export default function SubjectHub() {
                           <AiTutor subject={subject.slug} subjectName={subjName} grade={grade} level={subject.level} />
                         </div>
                       )}
+                      <div className="mt-4">
+                        <SuggestContentButton subjectId={subject.id} subjectName={subjName} level={subject.level} grade={grade} compact />
+                      </div>
                     </div>
                   </>
                 )}
@@ -342,6 +346,11 @@ export default function SubjectHub() {
               ) : (
                 <p className="text-sm text-muted-foreground">{t('ready.none')}</p>
               )}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 flex-wrap mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/5 px-4 py-3">
+              <span className="text-sm text-muted-foreground">יש לכם סיכום, שאלה או מבחן מהקורס? שתפו — אחרי בדיקה זה יעזור לכולם.</span>
+              <SuggestContentButton subjectId={subject.id} subjectName={subjName} level={subject.level} grade={grade} compact />
             </div>
 
             <Tabs defaultValue="games">

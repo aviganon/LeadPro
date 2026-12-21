@@ -24,6 +24,7 @@ import {
 } from '@/lib/db'
 import { OnlinePanel } from '@/components/admin/OnlinePanel'
 import { AnalyticsPanel } from '@/components/admin/AnalyticsPanel'
+import { SuggestionsPanel } from '@/components/admin/SuggestionsPanel'
 import { ReportsPanel } from '@/components/admin/ReportsPanel'
 import { LEVELS } from '@/lib/constants'
 import { SHENKAR_BINYAN_COURSES } from '@/lib/shenkarCourses'
@@ -221,6 +222,7 @@ export function AdminConsole() {
       <Tabs defaultValue="analytics">
         <TabsList>
           <TabsTrigger value="analytics">אנליטיקס</TabsTrigger>
+          <TabsTrigger value="suggestions">הצעות תוכן</TabsTrigger>
           <TabsTrigger value="content">מבנה ותוכן</TabsTrigger>
           <TabsTrigger value="users">משתמשים</TabsTrigger>
         </TabsList>
@@ -228,6 +230,11 @@ export function AdminConsole() {
         {/* ===== ANALYTICS ===== */}
         <TabsContent value="analytics" className="pt-4">
           <AnalyticsPanel />
+        </TabsContent>
+
+        {/* ===== USER CONTENT SUGGESTIONS ===== */}
+        <TabsContent value="suggestions" className="pt-4">
+          <SuggestionsPanel />
         </TabsContent>
 
         {/* ===== CONTENT / STRUCTURE ===== */}

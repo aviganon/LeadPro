@@ -108,18 +108,76 @@ function mathQuestions(grade: number): Q[] {
     for (let i = 0; i < 3; i++) { const x = rnd(2, 15), b = rnd(1, 9); add(`פתרו: x + ${b} = ${x + b}. כמה x?`, x, 3) }
     for (let i = 0; i < 2; i++) { const x = rnd(2, 9), b = rnd(2, 6); add(`פתרו: ${b} × x = ${b * x}. כמה x?`, x, 3) }
   }
+
+  // ===== הרחבה — בעיות מילוליות ונושאים נוספים, כדי שבכל כיתה יהיו 30+ שאלות =====
+  // שאלות עם מספרים עשרוניים/שליליים נבנות כטקסט (numMc מסנן מספרים שליליים ומייצר שגיאות עיגול).
+  const addText = (prompt: string, correct: string, wrong: string[], difficulty: Diff, explanation?: string) =>
+    out.push({ prompt, ...textMc(correct, wrong), difficulty, explanation })
+
+  if (grade === 1) {
+    for (let i = 0; i < 4; i++) { const a = rnd(1, 9), b = rnd(1, 9); add(`לדני היו ${a} כדורים והוא קיבל עוד ${b}. כמה כדורים יש לו עכשיו?`, a + b, 2, `${a} + ${b}`) }
+    for (let i = 0; i < 3; i++) { const a = rnd(5, 15), b = rnd(1, a - 1); add(`על העץ ישבו ${a} ציפורים ו-${b} עפו. כמה ציפורים נשארו?`, a - b, 2, `${a} − ${b}`) }
+    for (let i = 0; i < 3; i++) { const n = rnd(2, 20); add(`איזה מספר בא לפני ${n}?`, n - 1, 1) }
+    for (let i = 0; i < 2; i++) { const s = pick([2, 4, 6, 8, 10]); add(`${s}, ${s + 2}, ${s + 4}, ⬜ — מה המספר הבא?`, s + 6, 3, 'קופצים כל פעם ב-2') }
+    for (let i = 0; i < 2; i++) { const a = rnd(1, 9); add(`כמה זה 10 + ${a}?`, 10 + a, 1) }
+  } else if (grade === 2) {
+    for (let i = 0; i < 3; i++) { const t = pick([2, 5, 10]), b = rnd(2, 9); add(`בכל שקית ${t} סוכריות. כמה סוכריות יש ב-${b} שקיות?`, t * b, 2, `${t} × ${b}`) }
+    for (let i = 0; i < 3; i++) { const a = rnd(30, 99), b = rnd(5, a - 5); add(`בספרייה היו ${a} ספרים והשאילו ${b}. כמה ספרים נשארו?`, a - b, 2, `${a} − ${b}`) }
+    for (let i = 0; i < 2; i++) { const m = pick([10, 20, 50]), c = rnd(3, m - 1); add(`לרון ${m} ₪. הוא קנה ממתק ב-${c} ₪. כמה כסף נשאר לו?`, m - c, 2, `${m} − ${c}`) }
+    for (let i = 0; i < 2; i++) { const k = rnd(2, 10); add(`כמה זה חצי מ-${2 * k}?`, k, 2) }
+    for (let i = 0; i < 2; i++) { const n = rnd(10, 99); add(`כמה עשרות שלמות יש במספר ${n}?`, Math.floor(n / 10), 3, `${n} = ${Math.floor(n / 10)} עשרות ו-${n % 10} יחידות`) }
+    for (let i = 0; i < 2; i++) { const s = 5 * rnd(1, 10); add(`${s}, ${s + 5}, ${s + 10}, ⬜ — מה המספר הבא?`, s + 15, 3, 'קופצים כל פעם ב-5') }
+  } else if (grade === 3) {
+    for (let i = 0; i < 3; i++) { const r = rnd(2, 9), c = rnd(2, 9); add(`בכיתה ${r} שורות, ובכל שורה ${c} תלמידים. כמה תלמידים בכיתה?`, r * c, 2, `${r} × ${c}`) }
+    for (let i = 0; i < 3; i++) { const b = rnd(2, 9), q = rnd(2, 9); add(`${b * q} עוגיות חולקו שווה בשווה ל-${b} ילדים. כמה עוגיות קיבל כל ילד?`, q, 2, `${b * q} ÷ ${b}`) }
+    for (let i = 0; i < 2; i++) { const a = rnd(300, 999), b = rnd(100, a - 1); add(`כמה זה ${a} − ${b}?`, a - b, 2) }
+    for (let i = 0; i < 2; i++) { const n = rnd(11, 99); if (n % 10 === 5) { i--; continue } add(`עגלו את ${n} לעשרות הקרובות`, Math.round(n / 10) * 10, 3) }
+    for (let i = 0; i < 2; i++) { const h = rnd(1, 3); add(`כמה דקות יש ב-${h} ${h === 1 ? 'שעה' : 'שעות'}?`, h * 60, 2, `${h} × 60`) }
+    for (let i = 0; i < 1; i++) { const s = rnd(2, 9); add(`מהו ההיקף של ריבוע שאורך כל צלע בו ${s}?`, 4 * s, 3, `4 × ${s}`) }
+    for (let i = 0; i < 2; i++) { const p = rnd(2, 9), q = rnd(2, 9); add(`עט עולה ${p} ₪ ומחברת עולה ${q} ₪. כמה עולים שניהם יחד?`, p + q, 1) }
+  } else if (grade === 5) {
+    for (let i = 0; i < 3; i++) { const d = pick([2, 3, 4, 5, 10]), k = rnd(1, d - 1), m = rnd(2, 10); add(`כמה זה ${k}/${d} מ-${d * m}?`, k * m, 2, `${d * m} ÷ ${d} × ${k}`) }
+    const tenths = (v: number) => (v / 10).toFixed(1)
+    for (let i = 0; i < 3; i++) { const x = rnd(11, 59), y = rnd(11, 39), t = x + y; addText(`כמה זה ${tenths(x)} + ${tenths(y)}?`, tenths(t), [tenths(t + 1), tenths(t - 1), tenths(t + 10)], 2) }
+    for (let i = 0; i < 2; i++) { const p = pick([50, 80, 100, 200, 300]); add(`במבצע יש 10% הנחה על מוצר שעולה ${p} ₪. כמה שקלים חוסכים?`, p / 10, 2, `10% מ-${p} = ${p / 10}`) }
+    for (let i = 0; i < 2; i++) { const b = 2 * rnd(1, 6), h = rnd(2, 10); add(`מהו השטח של משולש שהבסיס שלו ${b} והגובה ${h}?`, (b * h) / 2, 3, `(${b} × ${h}) ÷ 2`) }
+    for (let i = 0; i < 2; i++) { const a = rnd(12, 25), b = rnd(11, 19); add(`כמה זה ${a} × ${b}?`, a * b, 3) }
+    const lcm = [[2, 3, 6], [3, 4, 12], [4, 6, 12], [2, 5, 10], [3, 5, 15], [6, 8, 24]]
+    for (let i = 0; i < 2; i++) { const [a, b, l] = pick(lcm); add(`מהו המספר הקטן ביותר (חוץ מ-0) שמתחלק גם ב-${a} וגם ב-${b}?`, l, 3) }
+    for (let i = 0; i < 1; i++) { const a = rnd(2, 9), b = rnd(2, 9), c = rnd(2, 9); add(`כמה זה ${a} + ${b} × ${c}? (זכרו: כפל לפני חיבור)`, a + b * c, 3, `${b} × ${c} = ${b * c}, ועוד ${a}`) }
+  } else if (grade === 6) {
+    for (let i = 0; i < 2; i++) { const k = rnd(2, 9); add(`היחס בין בנים לבנות בכיתה הוא 2:3. אם יש ${2 * k} בנים, כמה בנות יש?`, 3 * k, 2, `${2 * k} ÷ 2 × 3`) }
+    for (let i = 0; i < 2; i++) { const a = rnd(1, 9), b = rnd(a + 1, 15), r = a - b; addText(`כמה זה ${a} − ${b}?`, String(r), [String(-r), String(r - 1), String(r + 1)], 2, 'כשמחסרים מספר גדול ממספר קטן — התוצאה שלילית') }
+    for (let i = 0; i < 2; i++) { const p = pick([5, 15, 35, 60]), base = pick([20, 40, 60, 80, 100, 200]); if ((base * p) % 100) { i--; continue } add(`כמה זה ${p}% מ-${base}?`, (base * p) / 100, 2) }
+    for (let i = 0; i < 2; i++) { const s = rnd(2, 6); add(`מהו הנפח של קובייה שאורך הצלע שלה ${s}?`, s ** 3, 2, `${s} × ${s} × ${s}`) }
+    for (let i = 0; i < 3; i++) { const x = rnd(2, 9), a = rnd(2, 5), b = rnd(1, 9); add(`פתרו: ${a}x + ${b} = ${a * x + b}. כמה x?`, x, 3, `מחסרים ${b} ומחלקים ב-${a}`) }
+    for (let i = 0; i < 2; i++) { const n = rnd(2, 15); add(`כמה זה ${n}²?`, n * n, 1, `${n} × ${n}`) }
+    for (let i = 0; i < 2; i++) { const v = pick([40, 50, 60, 80, 90]), h = rnd(2, 4); add(`מכונית נוסעת במהירות ${v} קמ״ש. כמה ק״מ היא תעבור ב-${h} שעות?`, v * h, 2, `${v} × ${h}`) }
+    for (let i = 0; i < 1; i++) { const m = rnd(70, 95); add(`הממוצע של 4 מבחנים הוא ${m}. מהו סכום הציונים?`, 4 * m, 3, `ממוצע × מספר המבחנים = ${m} × 4`) }
+  }
   return out
 }
 
-function mathMemoryPairs(grade: number): { a: string; b: string }[] {
-  const pairs: { a: string; b: string }[] = []
-  for (let i = 0; i < 6; i++) {
-    if (grade <= 1) { const a = rnd(1, 9), b = rnd(1, 10 - a); pairs.push({ a: `${a}+${b}`, b: `${a + b}` }) }
-    else if (grade === 2) { const t = pick([2, 5, 10]), b = rnd(2, 9); pairs.push({ a: `${t}×${b}`, b: `${t * b}` }) }
-    else if (grade <= 4) { const a = rnd(2, 9), b = rnd(2, 9); pairs.push({ a: `${a}×${b}`, b: `${a * b}` }) }
-    else { const p = pick([10, 25, 50]); const base = pick([20, 40, 80, 100]); pairs.push({ a: `${p}% מ-${base}`, b: `${(base * p) / 100}` }) }
+/** כרטיסיות חשבון לכיתה — עובדות שכדאי לזכור. כל צד ייחודי (חשוב למשחק הזיכרון). */
+function mathCards(grade: number, n = 12): { front: string; back: string }[] {
+  const cards: { front: string; back: string }[] = []
+  const fronts = new Set<string>(), backs = new Set<string>()
+  let guard = 0
+  while (cards.length < n && guard++ < 500) {
+    let front: string, back: string
+    if (grade <= 1) { const a = rnd(1, 9), b = rnd(1, 10 - a); front = `${a}+${b}`; back = String(a + b) }
+    else if (grade === 2) { const t = pick([2, 5, 10]), b = rnd(2, 10); front = `${t}×${b}`; back = String(t * b) }
+    else if (grade <= 4) { const a = rnd(2, 9), b = rnd(2, 9); front = `${a}×${b}`; back = String(a * b) }
+    else if (grade === 5) { const p = pick([10, 20, 25, 50]), base = pick([20, 40, 60, 80, 100, 200]); front = `${p}% מ-${base}`; back = String((base * p) / 100) }
+    else { const x = rnd(2, 15); front = `${x}²`; back = String(x * x) }
+    if (fronts.has(front) || backs.has(back)) continue
+    fronts.add(front); backs.add(back); cards.push({ front, back })
   }
-  return pairs
+  return cards
+}
+
+function mathMemoryPairs(grade: number): { a: string; b: string }[] {
+  return mathCards(grade, 6).map((c) => ({ a: c.front, b: c.back }))
 }
 
 // ============================ אנגלית ============================
@@ -286,6 +344,7 @@ export function buildSeedDocs(): SeedDoc[] {
       // משחקים ייעודיים לפי מקצוע
       if (s.id === 'math') {
         docs.push({ collection: 'games', id: `math-g${grade}-memory`, data: { subjectId: 'math', type: 'memory', level: 'elementary', grade, titleHe: 'זיכרון תרגילים', titleEn: 'Math Memory', config: { pairs: mathMemoryPairs(grade) } } })
+        docs.push({ collection: 'games', id: `math-g${grade}-flashcards`, data: { subjectId: 'math', type: 'flashcards', level: 'elementary', grade, titleHe: 'כרטיסיות חשבון', titleEn: 'Math Flashcards', config: { cards: mathCards(grade) } } })
       }
       if (s.id === 'english') {
         const vocab = VOCAB[grade] ?? VOCAB[3]

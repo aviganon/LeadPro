@@ -25,6 +25,7 @@ const LIMITS: Record<string, RateLimitConfig> = {
   auth: { windowMs: 15 * 60 * 1000, max: 10 },
   report: { windowMs: 60 * 60 * 1000, max: 40 },
   leaderboard: { windowMs: 60 * 60 * 1000, max: 120 },
+  suggest: { windowMs: 60 * 60 * 1000, max: 20 },
 }
 
 /** Sliding-window presets for Upstash (must align with LIMITS). */
@@ -35,6 +36,7 @@ const UPSTASH_SLIDING: Record<string, [number, string]> = {
   auth: [10, '15 m'],
   report: [40, '1 h'],
   leaderboard: [120, '1 h'],
+  suggest: [20, '1 h'],
 }
 
 const distributedLimiters = new Map<string, Ratelimit>()

@@ -71,6 +71,11 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // הצעות תוכן ממשתמשים — נכתבות/נקראות רק בשרת (API עם אימות מנהל לאישור).
+    match /content_suggestions/{id} {
+      allow read, write: if false;
+    }
+
     match /presence/{id} {
       allow read: if isAdmin();
       allow write: if false;
