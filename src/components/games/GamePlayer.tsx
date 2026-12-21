@@ -92,7 +92,7 @@ function GamePlayerInner({ game, questionBank, onMilestone }: { game: Game; ques
       return <StoryGame stories={stories} onComplete={finish} />
     }
     if (mode === 'balloon') {
-      return <BalloonPopGame kind={(config.kind as BalloonKind | undefined) ?? 'word'} max={(config.max as number | undefined) ?? 10} onComplete={finish} />
+      return <BalloonPopGame kind={(config.kind as BalloonKind | undefined) ?? 'word'} max={(config.max as number | undefined) ?? 10} maxLen={(config.maxLen as number | undefined) ?? 4} onComplete={finish} />
     }
     if (mode === 'monster') {
       return <FeedMonsterGame kind={(config.kind as MonsterKind | undefined) ?? 'letter'} max={(config.max as number | undefined) ?? 10} onComplete={finish} />

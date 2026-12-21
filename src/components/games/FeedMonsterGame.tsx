@@ -15,9 +15,10 @@ import { Art, type ArtName } from '@/components/Art'
  * - letter: אותיות א'–ת' (שם האות מוקרא)
  * - number: מספרים 0..max
  * - sum:    תרגיל חיבור/חיסור, העוגייה עם התוצאה
+ * - mult:   לוח הכפל עד max × max
  * טעות לא נגמרת בכישלון: המפלצת עושה "איכס" ואפשר לנסות שוב (הניקוד נספר רק בניסיון הראשון).
  */
-export type MonsterKind = 'letter' | 'number' | 'sum'
+export type MonsterKind = 'letter' | 'number' | 'sum' | 'mult'
 
 const LETTERS: [string, string][] = [
   ['א', 'אָלֶף'], ['ב', 'בֵּית'], ['ג', 'גִּימֶל'], ['ד', 'דָּלֶת'], ['ה', 'הֵא'], ['ו', 'וָו'], ['ז', 'זַיִן'], ['ח', 'חֵית'],
@@ -53,6 +54,17 @@ function makeRounds(kind: MonsterKind, max: number): Round[] {
   const used = new Set<string>()
   while (out.length < ROUNDS) {
     let ask = '', say = '', ans = 0
+    if (kind === 'mult') {
+      const a = rnd(2, max), b = rnd(2, max); ans = a * b
+      ask = `\u2066${a} × ${b}\u2069`; say = `כַּמָּה זֶה ${a} כָּפוּל ${b}?`
+      if (used.has(ask)) continue
+      used.add(ask)
+      // מסיחים "שכנים" בלוח הכפל — הטעויות הנפוצות
+      const near = shuffle([a * (b + 1), a * (b - 1), (a + 1) * b, (a - 1) * b, ans + 1, ans - 1, ans + 10]).filter((v) => v > 0 && v !== ans)
+      const opts = [...new Set(near)].slice(0, 3)
+      out.push({ ask, say, answer: String(ans), options: shuffle([ans, ...opts].map(String)) })
+      continue
+    }
     if (kind === 'number') {
       ans = rnd(0, max); ask = `אֶת הַמִּסְפָּר ${ans}`; say = `אֲנִי רוֹצֶה אֶת הַמִּסְפָּר ${ans}`
     } else if (Math.random() < 0.6) {

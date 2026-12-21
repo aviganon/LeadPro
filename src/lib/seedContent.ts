@@ -359,6 +359,10 @@ export function buildSeedDocs(): SeedDoc[] {
       // משחקים ייעודיים לפי מקצוע
       if (s.id === 'math') {
         docs.push({ collection: 'games', id: `math-g${grade}-memory`, data: { subjectId: 'math', type: 'memory', level: 'elementary', grade, titleHe: 'זיכרון תרגילים', titleEn: 'Math Memory', config: { pairs: mathMemoryPairs(grade) } } })
+        if (grade === 2 || grade === 3) {
+          docs.push({ collection: 'games', id: `math-g${grade}-monster-mult`, data: { subjectId: 'math', type: 'reading', level: 'elementary', grade, titleHe: grade === 2 ? 'האכילו את המפלצת — כפל עד 5' : 'האכילו את המפלצת — לוח הכפל', titleEn: 'Feed the Monster — Times Tables', config: { mode: 'monster', kind: 'mult', max: grade === 2 ? 5 : 10 } } })
+        }
+        if (grade === 3) docs.push({ collection: 'games', id: 'math-g3-monster-sum', data: { subjectId: 'math', type: 'reading', level: 'elementary', grade, titleHe: 'האכילו את המפלצת — חיבור וחיסור עד 100', titleEn: 'Feed the Monster — Sums to 100', config: { mode: 'monster', kind: 'sum', max: 100 } } })
         if (grade <= 2) {
           // חשבון בתמונות — סופרים, מחברים, מחסירים ומשווים ציורים (נוצר אקראית בכל משחק)
           const max = grade === 1 ? 10 : 20
@@ -392,8 +396,10 @@ export function buildSeedDocs(): SeedDoc[] {
         docs.push({ collection: 'games', id: `hebrew-g${grade}-memory`, data: { subjectId: 'hebrew', type: 'memory', level: 'elementary', grade, titleHe: memTitle, titleEn: 'Word Memory', config: { pairs: shuffle(cards).slice(0, 8).map((c) => ({ a: c.front, b: c.back })) } } })
       }
       // סיפור עם תמונות — כיתה א' (סיפורים קלים) וכיתה ב' (כולם)
-      if (s.id === 'hebrew' && grade <= 2) {
-        const stories = grade === 1 ? STORIES.filter((x) => x.level === 1) : STORIES
+      if (s.id === 'hebrew' && grade <= 3) {
+        // כיתה א' — סיפורים קלים; כיתה ב' — כולם; כיתה ג' — הסיפורים הארוכים (קריאה עצמאית + הבנה)
+        const stories = grade === 1 ? STORIES.filter((x) => x.level === 1) : grade === 3 ? STORIES.filter((x) => x.level === 2) : STORIES
+        if (grade === 2) docs.push({ collection: 'games', id: 'hebrew-g2-balloon-words', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'פוצצו את הבלון — מילים', titleEn: 'Balloon Pop — Words', config: { mode: 'balloon', kind: 'word', maxLen: 7 } } })
         if (grade === 1) docs.push({ collection: 'games', id: 'hebrew-g1-balloon-words', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'פוצצו את הבלון — מילים', titleEn: 'Balloon Pop — Words', config: { mode: 'balloon', kind: 'word' } } })
         if (grade === 1) docs.push({ collection: 'games', id: 'hebrew-g1-balloon-letters', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'פוצצו את הבלון — אותיות', titleEn: 'Balloon Pop — Letters', config: { mode: 'balloon', kind: 'letter' } } })
         if (grade === 1) docs.push({ collection: 'games', id: 'hebrew-g1-monster-letters', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'האכילו את המפלצת — אותיות', titleEn: 'Feed the Monster — Letters', config: { mode: 'monster', kind: 'letter' } } })

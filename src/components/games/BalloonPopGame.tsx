@@ -42,18 +42,18 @@ function shuffle<T>(arr: T[]): T[] {
 interface Balloon { id: string; label: string; ok: boolean; x: number; dur: number; delay: number; color: number }
 interface Round { prompt: string; say: string; emoji?: string; balloons: Balloon[] }
 
-/** כל המילים הקצרות (עד 4 אותיות) מהמאגר, בלי כפילויות. */
-function shortWords() {
+/** המילים מהמאגר עד maxLen אותיות (בלי ניקוד), בלי כפילויות. */
+function shortWords(maxLen: number) {
   const seen = new Set<string>()
   const out: { word: string; emoji: string }[] = []
   for (const c of READING_CATEGORIES) for (const it of c.items) {
     const k = strip(it.word)
-    if (k.length <= 4 && !seen.has(k)) { seen.add(k); out.push(it) }
+    if (k.length <= maxLen && !seen.has(k)) { seen.add(k); out.push(it) }
   }
   return out
 }
 
-function makeRounds(kind: BalloonKind, max: number): Round[] {
+function makeRounds(kind: BalloonKind, max: number, maxLen: number): Round[] {
   const lanes = [3, 19, 35, 51, 67, 83]
   const build = (labels: string[], answer: string): Balloon[] => {
     const xs = shuffle(lanes)
@@ -63,7 +63,7 @@ function makeRounds(kind: BalloonKind, max: number): Round[] {
     })
   }
   if (kind === 'word') {
-    const pool = shuffle(shortWords())
+    const pool = shuffle(shortWords(maxLen))
     return pool.slice(0, ROUNDS).map((t) => {
       const others = shuffle(pool.filter((w) => w.emoji !== t.emoji && !confusable(w.word, t.word))).slice(0, N - 1).map((w) => w.word)
       return { prompt: 'אֵיפֹה כָּתוּב?', say: 'פּוֹצְצוּ אֶת הַבָּלוֹן עִם הַמִּלָּה שֶׁל הַתְּמוּנָה', emoji: t.emoji, balloons: build([t.word, ...others], t.word) }
@@ -82,14 +82,14 @@ function makeRounds(kind: BalloonKind, max: number): Round[] {
   })
 }
 
-export function BalloonPopGame({ kind, max = 10, onComplete }: { kind: BalloonKind; max?: number; onComplete?: ReadingDone }) {
+export function BalloonPopGame({ kind, max = 10, maxLen = 4, onComplete }: { kind: BalloonKind; max?: number; maxLen?: number; onComplete?: ReadingDone }) {
   const session = useGameSession()
   const live = useRef(session)
   useEffect(() => { live.current = session })
   const [seed, setSeed] = useState(0)
   const [rounds, setRounds] = useState<Round[] | null>(null)
   // eslint-disable-next-line react-hooks/set-state-in-effect -- הגרלה בצד הלקוח בלבד
-  useEffect(() => { setRounds(makeRounds(kind, max)) }, [kind, max, seed])
+  useEffect(() => { setRounds(makeRounds(kind, max, maxLen)) }, [kind, max, maxLen, seed])
   const [idx, setIdx] = useState(0)
   const [missed, setMissed] = useState(false)
   const [wobble, setWobble] = useState<string | null>(null)
