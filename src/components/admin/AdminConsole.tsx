@@ -40,13 +40,16 @@ interface AdminUserRow {
   role: 'admin' | 'user'
   isActive: boolean
   createdAt: string | null
+  lastSeenMs?: number
 }
 
 interface AdminAggregate {
   totalUsers: number
   registeredUsers: number
   activeRegistered: number
-  anonPlayers: number
+  seen30Registered: number
+  visitors7d: number
+  leaderboardEntries: number
   totalSubjects: number
   totalQuestions: number
   totalGames: number
@@ -169,8 +172,8 @@ export function AdminConsole() {
   )
 
   const stats = [
-    { label: 'משתמשים רשומים', value: aggregate?.registeredUsers ?? 0, sub: `${aggregate?.activeRegistered ?? 0} פעילים`, icon: UserCircle2 },
-    { label: 'שחקנים אנונימיים', value: aggregate?.anonPlayers ?? 0, sub: 'ללא הרשמה', icon: Users },
+    { label: 'משתמשים רשומים', value: aggregate?.registeredUsers ?? 0, sub: `${aggregate?.seen30Registered ?? 0} נכנסו ב-30 הימים האחרונים (בלעדיך)`, icon: UserCircle2 },
+    { label: 'מבקרים ב-7 ימים', value: aggregate?.visitors7d ?? 0, sub: 'ייחודיים · בלי מנהל ורובוטים', icon: Users },
     { label: 'מקצועות', value: aggregate?.totalSubjects ?? 0, icon: BookOpen },
     { label: 'שאלות', value: aggregate?.totalQuestions ?? 0, icon: FileQuestion },
     { label: 'דיווחים פתוחים', value: aggregate?.openReports ?? 0, sub: 'שאלות לטיפול', icon: Flag },
@@ -265,6 +268,10 @@ export function AdminConsole() {
                         {u.role === 'admin' && <ShieldCheck className="w-4 h-4 text-primary" />}
                       </div>
                       <div className="text-sm text-muted-foreground" dir="ltr">{u.email}</div>
+                      <div className="text-xs text-muted-foreground mt-0.5">
+                        נרשם: {u.createdAt ? new Date(u.createdAt).toLocaleDateString('he-IL') : '—'}
+                        {' · '}נראה לאחרונה: {u.lastSeenMs ? new Date(u.lastSeenMs).toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }) : 'אף פעם (או לפני מעקב הנוכחות)'}
+                      </div>
                     </div>
                     <Select value={u.plan} onValueChange={(v) => patchUser(u.id, { plan: v as AdminUserRow['plan'] })}>
                       <SelectTrigger className="w-32"><SelectValue /></SelectTrigger>
@@ -276,7 +283,7 @@ export function AdminConsole() {
                     </Select>
                     <div className="flex items-center gap-2">
                       <Switch checked={u.isActive} onCheckedChange={(c) => patchUser(u.id, { isActive: c })} />
-                      <span className="text-sm text-muted-foreground">{u.isActive ? 'פעיל' : 'מושבת'}</span>
+                      <span className="text-sm text-muted-foreground">{u.isActive ? 'חשבון מאופשר' : 'חשבון חסום'}</span>
                     </div>
                   </div>
                 ))}
