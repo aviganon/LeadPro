@@ -44,7 +44,7 @@ export function ComputeExercise({ sol, onBack }: { sol: GuidedSol; onBack?: () =
       </div>
 
       {/* קלט תשובה */}
-      <div className="gradient-card rounded-3xl border border-border p-5 mb-4">
+      <div className="paper-card rounded-3xl border border-border p-5 mb-4">
         <label className="text-sm text-muted-foreground mb-2 block">התשובה שלך:</label>
         <div className="flex gap-2 items-center">
           <Input

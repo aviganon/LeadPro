@@ -13,6 +13,7 @@ export type ArtName =
   | 'ico_game_firstletter' | 'ico_game_lastletter' | 'ico_game_sentence' | 'ico_game_cloze' | 'ico_game_buildword'
   | 'ico_game_order' | 'ico_game_rhyme' | 'ico_game_syllable' | 'ico_game_exam' | 'ico_game_ai'
   | 'reward_star' | 'reward_chest' | 'reward_trophy' | 'reward_flame' | 'reward_medal'
+  | 'sprite_owl_fly' | 'sprite_balloon' | 'sprite_kite' | 'sprite_boat' | 'sprite_butterfly' | 'sprite_gull'
 
 export const artSrc = (name: ArtName) => `/art/${name}.webp`
 

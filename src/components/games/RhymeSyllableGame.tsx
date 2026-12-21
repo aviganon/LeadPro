@@ -78,7 +78,7 @@ export function RhymeGame({ groups, onComplete }: { groups: RhymeWord[][]; onCom
       <KidHeader session={session} wallet={wallet} />
       <ProgressDots total={rounds.length} current={idx} />
 
-      <div className="gradient-card rounded-3xl p-6 border border-border mb-6 flex flex-col items-center gap-2">
+      <div className="paper-card rounded-3xl p-6 border border-border mb-6 flex flex-col items-center gap-2">
         <span className="text-sm text-muted-foreground">איזו מילה מתחרזת עם:</span>
         <button onClick={() => speakHe(round.target.word)} className="flex items-center gap-3 group" title="השמע">
           {round.target.emoji && <WordImage emoji={round.target.emoji} size={56} />}
@@ -170,7 +170,7 @@ export function SyllableGame({ words, onComplete }: { words: SyllableWord[]; onC
       <KidHeader session={session} wallet={wallet} />
       <ProgressDots total={deck.length} current={idx} />
 
-      <div className="gradient-card rounded-3xl p-6 border border-border mb-6 flex flex-col items-center gap-2">
+      <div className="paper-card rounded-3xl p-6 border border-border mb-6 flex flex-col items-center gap-2">
         <WordImage emoji={round.emoji} size={96} />
         <button onClick={() => speakHe(round.word)} className="flex items-center gap-3 group" title="השמע">
           <span className="text-4xl md:text-5xl font-bold font-display" dir="rtl">{round.word}</span>

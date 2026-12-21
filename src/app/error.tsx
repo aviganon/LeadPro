@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { Button } from '@/components/ui/button'
+import { Art } from '@/components/Art'
 
 export default function Error({
   error,
@@ -15,12 +16,13 @@ export default function Error({
   }, [error])
 
   return (
-    <div className="min-h-[40vh] flex flex-col items-center justify-center gap-4 p-8 text-center" dir="rtl">
-      <h2 className="text-lg font-semibold">משהו השתבש</h2>
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4 p-8 text-center" dir="rtl">
+      <Art name="owl_oops" fallback="🦉" className="h-auto w-40 owl-idle" />
+      <h2 className="font-display text-3xl font-bold">אופס! משהו השתבש</h2>
       <p className="text-muted-foreground text-sm max-w-md">
         אירעה שגיאה בטעינת העמוד. ניתן לנסות שוב או לרענן את הדפדפן.
       </p>
-      <Button type="button" onClick={() => reset()}>
+      <Button type="button" size="lg" onClick={() => reset()}>
         נסה שוב
       </Button>
     </div>

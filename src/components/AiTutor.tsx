@@ -39,7 +39,7 @@ export function AiTutor({
   }
 
   return (
-    <div className="gradient-card rounded-3xl border border-border p-6">
+    <div className="paper-card rounded-3xl border border-border p-6">
       <div className="flex items-center gap-2 mb-4">
         <div className="w-10 h-10 rounded-2xl bg-fun/10 text-fun flex items-center justify-center">
           <Sparkles className="w-5 h-5" />

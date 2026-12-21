@@ -10,7 +10,7 @@ export default function DashboardRedirect() {
     router.replace('/learn')
   }, [router])
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background text-muted-foreground">
+    <div className="min-h-screen flex items-center justify-center bg-mesh text-muted-foreground">
       טוען…
     </div>
   )

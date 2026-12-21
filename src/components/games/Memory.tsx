@@ -112,7 +112,7 @@ export function Memory({ pairs, onComplete }: { pairs: MemoryPair[]; onComplete?
                 isMatched
                   ? 'bg-success/15 border-success text-success'
                   : isUp
-                  ? 'gradient-card border-primary animate-pop'
+                  ? 'paper-card border-primary animate-pop'
                   : 'bg-primary/90 border-primary text-primary-foreground hover:bg-primary'
               }`}
               dir="auto"

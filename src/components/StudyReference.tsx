@@ -13,7 +13,7 @@ export function StudyReference({ materials }: { materials: Material[] }) {
   if (materials.length === 0) return null
 
   return (
-    <div className="gradient-card rounded-3xl border border-border p-4 mb-5">
+    <div className="paper-card rounded-3xl border border-border p-4 mb-5">
       <div className="flex items-center gap-2 mb-1 px-1">
         <div className="w-8 h-8 rounded-xl bg-accent/15 text-accent flex items-center justify-center">
           <BookOpen className="w-4 h-4" />

@@ -670,3 +670,35 @@
 @media (prefers-reduced-motion: reduce) {
   .rise, .owl-idle, .owl-hop, .cloud-drift, .bob, .shine::after, .path-draw { animation: none !important; }
 }
+
+/* ===== רקע חי בדף הבית (HeroScene) ===== */
+.hero-scene .layer { transform: translate3d(calc(var(--px, 0) * var(--depth) * -1px), calc(var(--py, 0) * var(--depth) * -0.6px + var(--sy, 0) * var(--depth) * 3px), 0); will-change: transform; }
+@keyframes kenburns { from { transform: scale(1.02) translate(0, 0); } to { transform: scale(1.1) translate(-1.5%, -1%); } }
+.kenburns { animation: kenburns 32s ease-in-out infinite alternate; transform-origin: 50% 40%; }
+.sun-glow { background: radial-gradient(circle, rgb(255 236 170 / .75) 0%, rgb(255 220 120 / .25) 40%, transparent 70%); animation: sunpulse 7s ease-in-out infinite; mix-blend-mode: screen; }
+@keyframes sunpulse { 0%,100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes twinkle { 0%,100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
+.twinkle { animation: twinkle 3.4s ease-in-out infinite; box-shadow: 0 0 8px 2px rgb(255 255 255 / .8); }
+.twinkle.text-lg { box-shadow: none; text-shadow: 0 0 10px rgb(255 201 60 / .9); }
+@keyframes cloud-pass { from { transform: translateX(0); } to { transform: translateX(-28vw); } }
+.cloud-pass { animation: cloud-pass 40s ease-in-out infinite alternate; }
+@keyframes float-y { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-16px) rotate(2deg); } }
+.float-y { animation: float-y 6s ease-in-out infinite; }
+@keyframes sway { 0%,100% { transform: rotate(-10deg) translate(0,0); } 50% { transform: rotate(8deg) translate(10px,-8px); } }
+.sway { animation: sway 5s ease-in-out infinite; transform-origin: 70% 100%; }
+@keyframes fly-across { 0% { transform: translateX(115vw); } 100% { transform: translateX(-25vw); } }
+.fly-across { left: 0; animation: fly-across 24s linear infinite; }
+@keyframes flap { 0%,100% { transform: scaleY(1) translateY(0); } 50% { transform: scaleY(.8) translateY(-4px); } }
+.flap { animation: flap .9s ease-in-out infinite; }
+@keyframes sail { 0% { transform: translateX(-20vw); } 100% { transform: translateX(110vw); } }
+.sail { left: 0; animation: sail 60s linear infinite; }
+@keyframes rock { 0%,100% { transform: rotate(-4deg) translateY(0); } 50% { transform: rotate(4deg) translateY(-3px); } }
+.rock { animation: rock 3s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes butterfly { 0% { transform: translate(0,0) rotate(0); } 25% { transform: translate(40px,-30px) rotate(10deg); } 50% { transform: translate(80px,0) rotate(-6deg); } 75% { transform: translate(30px,25px) rotate(8deg); } 100% { transform: translate(0,0) rotate(0); } }
+.butterfly { animation: butterfly 9s ease-in-out infinite; }
+.butterfly > * { animation: flap .35s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .kenburns, .sun-glow, .twinkle, .cloud-pass, .float-y, .sway, .fly-across, .flap, .sail, .rock, .butterfly, .butterfly > * { animation: none !important; }
+  .fly-across, .sail { display: none; }
+  .hero-scene .layer { transform: none; }
+}

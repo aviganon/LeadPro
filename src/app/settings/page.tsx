@@ -9,7 +9,7 @@ import { useLocale } from '@/context/LocaleContext'
 import { getGlobalStats } from '@/lib/localProgress'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { APP_NAME, APP_LOGO } from '@/lib/constants'
+import { SiteHeader, OwlGuide } from '@/components/SiteHeader'
 
 export default function SettingsPage() {
   const { user, loading, logOut } = useAuth()
@@ -31,18 +31,13 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-mesh">
-      <header className="glass sticky top-0 z-50">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src={APP_LOGO} alt={APP_NAME} className="w-9 h-9 rounded-2xl object-cover" width={36} height={36} />
-            <span className="font-bold gradient-text font-display">{APP_NAME}</span>
-          </Link>
-          <Button variant="ghost" size="sm" asChild className="gap-1"><Link href="/learn"><ArrowRight className="w-4 h-4" />למסך הלמידה</Link></Button>
-        </div>
-      </header>
+      <SiteHeader>
+        <Button variant="outline" size="sm" asChild className="gap-1"><Link href="/learn"><ArrowRight className="w-4 h-4" />למסך הלמידה</Link></Button>
+      </SiteHeader>
 
       <main className="container mx-auto px-6 py-10 max-w-xl space-y-6">
-        <h1 className="text-3xl font-bold font-display">הגדרות</h1>
+        <OwlGuide pose="owl_read" text={`היי ${user.name}! כאן מסדרים את החשבון.`} size={80} />
+        <h1 className="text-4xl font-bold font-display">הגדרות</h1>
 
         {/* פרופיל */}
         <Card>

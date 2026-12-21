@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext'
 import { LangToggle } from '@/components/LangToggle'
 import { UserMenu } from '@/components/UserMenu'
 import { Art, SUBJECT_ART, type ArtName } from '@/components/Art'
+import { HeroScene } from '@/components/HeroScene'
 import { getGlobalStats, getStars, getStreak } from '@/lib/localProgress'
 import { APP_LOGO, APP_NAME } from '@/lib/constants'
 import { SEO_COURSES } from '@/lib/courses'
@@ -55,19 +56,6 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
     return () => io.disconnect()
   }, [to])
   return <span ref={ref}>{n.toLocaleString('he-IL')}{suffix}</span>
-}
-
-/** ענן מצויר (CSS) שנע לאט. */
-function Cloud({ className, delay = '0s' }: { className: string; delay?: string }) {
-  return (
-    <div aria-hidden className={`absolute cloud-drift ${className}`} style={{ animationDelay: delay }}>
-      <div className="relative h-full w-full">
-        <span className="absolute bottom-0 left-0 h-[55%] w-full rounded-full bg-white/90" />
-        <span className="absolute bottom-[25%] left-[18%] h-[70%] w-[42%] rounded-full bg-white/90" />
-        <span className="absolute bottom-[20%] left-[45%] h-[85%] w-[38%] rounded-full bg-white/90" />
-      </div>
-    </div>
-  )
 }
 
 const ROTATE = ['חשבון', 'קריאה', 'אנגלית', 'מדעים', 'בטיחות בבנייה', 'סטטיקה']
@@ -138,17 +126,9 @@ export default function HomePage() {
 
       {/* ===== HERO — האי והפסגה ===== */}
       <section className="relative isolate min-h-[100svh] overflow-hidden">
-        <picture>
-          <source media="(max-width: 767px)" srcSet="/art/hero_port.webp" />
-          { }
-          <img src="/art/hero_land.webp" alt="אי הלמידה — שביל שמטפס מהחוף אל המצפה שבפסגה" fetchPriority="high"
-            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_70%] md:object-center" />
-        </picture>
+        <HeroScene />
         {/* שמיים בהירים מאחורי הכותרת + מעבר רך לנייר בתחתית */}
         <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(143_211_255/0.75)_0%,rgb(143_211_255/0.25)_32%,transparent_50%,transparent_80%,#FFF8EC_100%)]" />
-        <Cloud className="top-[16%] right-[6%] h-14 w-36 opacity-90" />
-        <Cloud className="top-[26%] left-[4%] h-10 w-28 opacity-80" delay="-5s" />
-        <Cloud className="top-[9%] left-[34%] h-8 w-24 opacity-70" delay="-9s" />
 
         <div className="container relative mx-auto px-5 pt-28 md:pt-32 text-center">
           {/* הילה בהירה מאחורי הטקסט — קריאות על רקע ההר */}

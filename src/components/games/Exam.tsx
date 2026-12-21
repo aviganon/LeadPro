@@ -195,7 +195,7 @@ export function Exam({
     const allPapersDone = papers.length > 0 && papers.every((p) => doneByPaper.has(p))
     return (
       <div className="max-w-2xl mx-auto">
-        <div className="gradient-card rounded-3xl border border-border p-6 mb-6 text-center">
+        <div className="paper-card rounded-3xl border border-border p-6 mb-6 text-center">
           <div className="w-14 h-14 rounded-3xl bg-primary/10 text-primary flex items-center justify-center mx-auto mb-3">
             <Award className="w-7 h-7" />
           </div>
@@ -258,7 +258,7 @@ export function Exam({
                   <button
                     key={paper}
                     onClick={() => startPaper(paper, 180)}
-                    className="gradient-card rounded-3xl p-5 border border-border hover-lift text-right flex items-center gap-3"
+                    className="paper-card rounded-3xl p-5 border border-border hover-lift text-right flex items-center gap-3"
                   >
                     <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${done ? 'bg-success/10 text-success' : 'bg-primary/10 text-primary'}`}>
                       {done ? <CheckCircle2 className="w-5 h-5" /> : <FileText className="w-5 h-5" />}
@@ -286,7 +286,7 @@ export function Exam({
                   <button
                     key={p.id}
                     onClick={() => start(p.count, p.minutes)}
-                    className="gradient-card rounded-3xl p-5 border border-border hover-lift text-center"
+                    className="paper-card rounded-3xl p-5 border border-border hover-lift text-center"
                   >
                     <div className="text-3xl mb-2">{p.emoji}</div>
                     <div className="font-bold font-display">{p.label}</div>
@@ -344,7 +344,7 @@ export function Exam({
               <Trophy className="w-5 h-5" /> הציון נשמר בטבלת המנצחים! 🎉
             </div>
           ) : (
-            <div className="mb-6 gradient-card rounded-2xl border border-border p-4">
+            <div className="mb-6 paper-card rounded-2xl border border-border p-4">
               <div className="font-medium mb-2 flex items-center gap-1.5"><Trophy className="w-4 h-4 text-fun" />שמרו את הציון בטבלת המנצחים</div>
               <div className="flex gap-2">
                 <Input
@@ -459,7 +459,7 @@ export function Exam({
           {isFlagged ? 'מסומנת לחזרה' : 'סמן לחזרה'}
         </button>
       </div>
-      <div className={`gradient-card rounded-3xl p-6 border mb-3 ${isFlagged ? 'border-fun/50' : 'border-border'}`}>
+      <div className={`paper-card rounded-3xl p-6 border mb-3 ${isFlagged ? 'border-fun/50' : 'border-border'}`}>
         <p className="text-lg md:text-xl font-semibold font-display" dir="auto">{q.prompt}</p>
       </div>
       <div className="flex justify-end mb-4">

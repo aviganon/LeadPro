@@ -63,7 +63,7 @@ export function GuidedSolution({ sol, onBack }: { sol: GuidedSol; onBack?: () =>
       </div>
 
       {/* טקסט השלב + החישוב */}
-      <div className="gradient-card rounded-3xl border border-border p-5 mb-4 min-h-[6.5rem]">
+      <div className="paper-card rounded-3xl border border-border p-5 mb-4 min-h-[6.5rem]">
         <p className="font-medium mb-2" dir="rtl">{s.title}</p>
         {s.math && <p className="text-xl md:text-2xl font-mono text-primary" dir="ltr">{s.math}</p>}
       </div>

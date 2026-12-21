@@ -12,24 +12,24 @@ const LAST_UPDATED = '18 באפריל 2026'
 
 export default function TermsPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground" dir="rtl">
-      <header className="border-b border-border bg-muted/30">
+    <div className="min-h-screen bg-mesh text-foreground" dir="rtl">
+      <header className="glass">
         <div className="mx-auto max-w-3xl px-6 py-6 flex items-center justify-between">
-          <Link href="/" className="text-xl font-bold">
+          <Link href="/" className="font-display text-xl font-bold">
             {APP_NAME}
           </Link>
           <nav className="flex items-center gap-4 text-sm text-muted-foreground">
             <Link href="/privacy" className="hover:text-foreground">
               פרטיות
             </Link>
-            <Link href="/pricing" className="hover:text-foreground">
-              מחירים
+            <Link href="/games" className="hover:text-foreground">
+              משחקים
             </Link>
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-12 space-y-8">
+      <main className="paper-card mx-auto my-10 max-w-3xl space-y-8 px-6 py-10 md:px-10">
         <div>
           <h1 className="text-3xl font-bold mb-2">תנאי שימוש</h1>
           <p className="text-sm text-muted-foreground">עודכן לאחרונה: {LAST_UPDATED}</p>

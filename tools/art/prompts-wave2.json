@@ -1,0 +1,8 @@
+[
+  {"spec": "sprite_owl_fly=1:1@1K", "isolated": true, "prompt": "Mascot character: the small round friendly young owl with big amber eyes behind round brass-rimmed glasses, soft plum and cream feathers, tiny orange backpack, flying happily with both wings spread wide, side view facing left, a small trail of golden sparkles behind. Full body."},
+  {"spec": "sprite_balloon=1:1@1K", "isolated": true, "prompt": "A small hot air balloon with a round envelope striped in sun yellow, coral and turquoise, a little wicker basket with a tiny flag. Whole balloon visible, gentle and cheerful."},
+  {"spec": "sprite_kite=1:1@1K", "isolated": true, "prompt": "A diamond-shaped kite in plum and sun yellow with a long wavy tail of small coral and turquoise bows, flying. Whole kite and tail visible."},
+  {"spec": "sprite_boat=1:1@1K", "isolated": true, "prompt": "A tiny wooden sailboat with a bright coral and cream striped sail, side view facing left, sitting on a small curl of turquoise water. Whole boat visible."},
+  {"spec": "sprite_butterfly=1:1@1K", "isolated": true, "prompt": "A small cute butterfly with rounded wings in sun yellow and turquoise with plum dots, wings open, top view. Whole butterfly visible."},
+  {"spec": "sprite_gull=1:1@1K", "isolated": true, "prompt": "A small friendly white seagull with soft grey wing tips flying with wings up, side view facing left, simple and cute. Whole bird visible."}
+]

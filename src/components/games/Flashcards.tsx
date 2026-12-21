@@ -65,7 +65,7 @@ export function Flashcards({ cards }: { cards: FlashCard[] }) {
 
       <button
         onClick={() => setFlipped((f) => !f)}
-        className="w-full min-h-[14rem] gradient-card rounded-3xl border-2 border-border p-8 flex items-center justify-center text-center hover-lift mb-4"
+        className="w-full min-h-[14rem] paper-card rounded-3xl border-2 border-border p-8 flex items-center justify-center text-center hover-lift mb-4"
       >
         <div className="animate-pop" key={flipped ? 'b' : 'f'}>
           <div className="text-3xl md:text-4xl font-bold font-display" dir="auto">

@@ -91,7 +91,7 @@ export function ReadingGame({ mode, categories, onComplete }: { mode: ReadingMod
             <button
               key={c.id}
               onClick={() => setCatId(c.id)}
-              className="gradient-card rounded-3xl p-6 border border-border hover-lift flex flex-col items-center gap-2"
+              className="paper-card rounded-3xl p-6 border border-border hover-lift flex flex-col items-center gap-2"
             >
               <WordImage emoji={c.emoji} size={60} />
               <span className="font-bold font-display text-lg" dir="rtl">{c.name}</span>
@@ -201,7 +201,7 @@ function ReadChoose({ mode, category, level, onComplete }: { mode: ReadingMode; 
       <ProgressDots total={deck.length} current={idx} />
 
       {/* גירוי: תמונה גדולה או מילה מנוקדת גדולה */}
-      <div className="gradient-card rounded-3xl p-8 border border-border mb-6 flex items-center justify-center min-h-[8rem]">
+      <div className="paper-card rounded-3xl p-8 border border-border mb-6 flex items-center justify-center min-h-[8rem]">
         {mode === 'pic2word' ? (
           <WordImage emoji={round.item.emoji} size={128} />
         ) : (
@@ -317,7 +317,7 @@ function ReadFirstLetter({ category, level, which, onComplete }: { category: Rea
       <KidHeader session={session} wallet={wallet} />
       <ProgressDots total={deck.length} current={idx} />
 
-      <div className="gradient-card rounded-3xl p-6 border border-border mb-3 flex flex-col items-center gap-2">
+      <div className="paper-card rounded-3xl p-6 border border-border mb-3 flex flex-col items-center gap-2">
         <WordImage emoji={round.item.emoji} size={112} />
         <span className="text-sm text-muted-foreground">{which === 'last' ? 'באיזו אות נגמרת המילה?' : 'מאיזו אות מתחילה המילה?'}</span>
       </div>
@@ -433,7 +433,7 @@ function BuildWord({ category, level, onComplete }: { category: ReadCategory; le
       <KidHeader session={session} wallet={wallet} />
       <ProgressDots total={deck.length} current={idx} />
 
-      <div className="gradient-card rounded-3xl p-6 border border-border mb-4 flex flex-col items-center gap-2">
+      <div className="paper-card rounded-3xl p-6 border border-border mb-4 flex flex-col items-center gap-2">
         <WordImage emoji={round.item.emoji} size={96} />
         <span className="text-3xl font-bold font-display" dir="rtl">{round.item.word}</span>
         <span className="text-sm text-muted-foreground">בנו את המילה מהאותיות</span>
@@ -565,7 +565,7 @@ function ReadMemory({ category, level, onComplete }: { category: ReadCategory; l
               disabled={isUp || busy}
               className={`aspect-square rounded-2xl border-2 flex items-center justify-center p-2 text-center transition-all ${
                 isMatched ? 'bg-success/15 border-success text-success'
-                : isUp ? 'gradient-card border-primary animate-pop'
+                : isUp ? 'paper-card border-primary animate-pop'
                 : 'bg-primary/90 border-primary text-primary-foreground hover:bg-primary'
               }`}
               dir="rtl"

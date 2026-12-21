@@ -84,7 +84,7 @@ export function SentenceGame({ mode, sentences, onComplete }: { mode: SentenceMo
       <ProgressDots total={deck.length} current={idx} />
 
       {/* גירוי: המשפט (לחיצה משמיעה אותו), וב-cloze גם תמונת רמז */}
-      <div className="gradient-card rounded-3xl p-6 border border-border mb-6 flex flex-col items-center gap-3">
+      <div className="paper-card rounded-3xl p-6 border border-border mb-6 flex flex-col items-center gap-3">
         {mode === 'cloze' && <WordImage emoji={round.s.emoji} size={96} />}
         <button onClick={() => speakHe(fullSentence(round.s))} className="flex items-center gap-3 group" title="השמע">
           <span className="text-2xl md:text-4xl font-bold font-display leading-relaxed" dir="rtl">{stimulus}</span>
@@ -203,7 +203,7 @@ export function OrderSentence({ sentences, onComplete }: { sentences: ReadSenten
       <KidHeader session={session} wallet={wallet} />
       <ProgressDots total={deck.length} current={idx} />
 
-      <div className="gradient-card rounded-3xl p-6 border border-border mb-5 text-center">
+      <div className="paper-card rounded-3xl p-6 border border-border mb-5 text-center">
         <div className="flex items-center justify-center gap-2 mb-3">
           <WordImage emoji={round.s.emoji} size={56} />
           <span className="text-sm text-muted-foreground">סדרו את המשפט</span>
