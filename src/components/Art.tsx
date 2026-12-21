@@ -42,9 +42,9 @@ export function Art({
   if (failed) {
     return (
       <span role={alt ? 'img' : undefined} aria-label={alt || undefined} aria-hidden={alt ? undefined : true}
-        className={`inline-flex items-center justify-center leading-none ${className}`}
-        style={size ? { width: size, height: size, fontSize: size * 0.7 } : undefined}>
-        {fallback}
+        className={`inline-flex aspect-square items-center justify-center leading-none [container-type:inline-size] ${className}`}
+        style={size ? { width: size, height: size } : undefined}>
+        <span style={{ fontSize: size ? size * 0.7 : '62cqw' }}>{fallback}</span>
       </span>
     )
   }

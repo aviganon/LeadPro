@@ -446,7 +446,7 @@ function SubjectBanner({ subject, name, sub, kid, children }: { subject: Subject
     <div className="rise relative mb-8 overflow-hidden rounded-[2rem] shadow-[0_6px_0_var(--border),0_24px_50px_-28px_rgb(29_43_83/0.6)]"
       style={{ background: img ? undefined : `linear-gradient(135deg, ${subject.color}, var(--sea))` }}>
       {img && <Art name={img} fallback="" drop={false} priority className="absolute inset-0 h-full w-full object-cover" />}
-      <div aria-hidden className={`absolute inset-0 ${studio ? 'bg-[linear-gradient(270deg,rgb(15_30_54/0.95)_10%,rgb(15_30_54/0.55)_70%,rgb(15_30_54/0.2))]' : 'bg-[linear-gradient(270deg,rgb(255_248_236/0.92)_10%,rgb(255_248_236/0.55)_55%,transparent)]'}`} />
+      <div aria-hidden className={`absolute inset-0 ${studio ? 'bg-[linear-gradient(270deg,rgb(15_30_54/0.95)_10%,rgb(15_30_54/0.55)_70%,rgb(15_30_54/0.2))]' : 'bg-[linear-gradient(270deg,rgb(255_248_236/0.88)_8%,rgb(255_248_236/0.35)_50%,transparent_80%)]'}`} />
       <div className={`relative flex flex-wrap items-center gap-4 p-6 ${kid ? 'min-h-56 md:min-h-64' : 'min-h-40'}`}>
         {art && <Art name={art.icon} fallback={art.emoji} className="bob h-20 w-20 shrink-0 md:h-24 md:w-24" />}
         <div className="min-w-0">

@@ -597,6 +597,9 @@
 /* אייקוני ארט — יושבים על ה-UI עם צל */
 .art-drop { filter: drop-shadow(0 6px 8px rgb(29 43 83 / 0.22)); }
 
+}
+
+/* עולם הסטודיו — מחוץ ל-layer כדי לגבור על .glass/.bg-mesh/.gradient-text הגלובליים */
 /* ===== עולם הסטודיו (סטודנטים) — אותם רכיבים, חומרים אחרים ===== */
 .world-studio {
   --background: var(--night);
@@ -642,7 +645,6 @@
 }
 .world-studio .font-display { font-family: var(--font-serif), Georgia, serif; }
 
-}
 
 /* ===== תנועה ===== */
 @keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
