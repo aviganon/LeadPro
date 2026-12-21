@@ -6,6 +6,7 @@ import { Memory, type MemoryPair } from './Memory'
 import { ReadingGame, type ReadingMode } from './ReadingGame'
 import { SentenceGame, OrderSentence, type SentenceMode } from './SentenceGame'
 import { RhymeGame, SyllableGame } from './RhymeSyllableGame'
+import { BalloonPopGame, type BalloonKind } from './BalloonPopGame'
 import { FeedMonsterGame, type MonsterKind } from './FeedMonsterGame'
 import { PicMathGame, type PicMathMode } from './PicMathGame'
 import { StoryGame } from './StoryGame'
@@ -89,6 +90,9 @@ function GamePlayerInner({ game, questionBank, onMilestone }: { game: Game; ques
     if (mode === 'story') {
       const stories = (config.stories as Story[] | undefined) ?? []
       return <StoryGame stories={stories} onComplete={finish} />
+    }
+    if (mode === 'balloon') {
+      return <BalloonPopGame kind={(config.kind as BalloonKind | undefined) ?? 'word'} max={(config.max as number | undefined) ?? 10} onComplete={finish} />
     }
     if (mode === 'monster') {
       return <FeedMonsterGame kind={(config.kind as MonsterKind | undefined) ?? 'letter'} max={(config.max as number | undefined) ?? 10} onComplete={finish} />

@@ -389,3 +389,26 @@ export const READING_CATEGORIES: ReadCategory[] = [
     ],
   },
 ]
+
+/**
+ * קבוצות מילים שהציור של אחת מהן מתאים גם לאחרת (🍴 = מזלג וגם סכין, תוכי הוא גם ציפור…).
+ * מילים מאותה קבוצה לא יופיעו יחד כתשובה ומסיח. נכתבות בלי ניקוד.
+ */
+const CONFUSABLE_GROUPS: string[][] = [
+  ['מזלג', 'סכין'],
+  ['גשם', 'ענן'],
+  ['ים', 'מים', 'חוף', 'גלישה'],
+  ['אופנוע', 'קטנוע'],
+  ['שמח', 'צוחק', 'אוהב'],
+  ['מפתע', 'מפחד'],
+  ['צפור', 'תכי', 'ברוז', 'תרנגול', 'ינשוף', 'טוס'],
+  ['דג', 'כריש', 'דולפין', 'לויתן'],
+  ['קוף', 'גורילה'],
+  ['כדור', 'כדורגל'],
+]
+const plainWord = (w: string) => w.replace(/[\u0591-\u05C7]/g, '')
+/** האם שתי מילים "מתחרות" על אותו ציור. */
+export function confusable(a: string, b: string): boolean {
+  const x = plainWord(a), y = plainWord(b)
+  return x === y || CONFUSABLE_GROUPS.some((g) => g.includes(x) && g.includes(y))
+}

@@ -10,7 +10,7 @@ import { burstConfetti } from '@/lib/confetti'
 import { getStars } from '@/lib/localProgress'
 import { praiseAloud, cheerAloud } from '@/lib/speech'
 import { KidHeader, ProgressDots, DoneScreen, praise, type ReadingDone } from './kidUi'
-import type { ReadCategory, ReadItem } from '@/lib/readingContent'
+import { confusable, type ReadCategory, type ReadItem } from '@/lib/readingContent'
 
 export type { ReadingDone }
 
@@ -149,7 +149,7 @@ function ReadChoose({ mode, category, level, onComplete }: { mode: ReadingMode; 
 
   // אפשרויות לכל שאלה — מחושב פעם אחת לכל ה-deck
   const rounds = useMemo(() => deck.map((item) => {
-    const distractors = shuffle(pool.filter((x) => x.word !== item.word)).slice(0, 3)
+    const distractors = shuffle(pool.filter((x) => x.emoji !== item.emoji && !confusable(x.word, item.word))).slice(0, 3)
     const opts = shuffle([item, ...distractors])
     return { item, opts }
   }), [deck, pool])

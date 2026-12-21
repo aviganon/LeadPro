@@ -363,6 +363,7 @@ export function buildSeedDocs(): SeedDoc[] {
           // חשבון בתמונות — סופרים, מחברים, מחסירים ומשווים ציורים (נוצר אקראית בכל משחק)
           const max = grade === 1 ? 10 : 20
           // האכילו את המפלצת — מספרים (כיתה א') ותרגילים
+          if (grade === 1) docs.push({ collection: 'games', id: 'math-g1-balloon-number', data: { subjectId: 'math', type: 'reading', level: 'elementary', grade, titleHe: 'פוצצו את הבלון — מספרים', titleEn: 'Balloon Pop — Numbers', config: { mode: 'balloon', kind: 'number', max: 10 } } })
           if (grade === 1) docs.push({ collection: 'games', id: 'math-g1-monster-number', data: { subjectId: 'math', type: 'reading', level: 'elementary', grade, titleHe: 'האכילו את המפלצת — מספרים', titleEn: 'Feed the Monster — Numbers', config: { mode: 'monster', kind: 'number', max: 10 } } })
           docs.push({ collection: 'games', id: `math-g${grade}-monster-sum`, data: { subjectId: 'math', type: 'reading', level: 'elementary', grade, titleHe: 'האכילו את המפלצת — תרגילים', titleEn: 'Feed the Monster — Sums', config: { mode: 'monster', kind: 'sum', max } } })
           const pm: [string, string, string][] = [['count', 'כמה יש? סופרים ציורים', 'Count the Pictures'], ['add', 'חיבור בתמונות', 'Picture Addition'], ['sub', 'חיסור בתמונות', 'Picture Subtraction'], ['compare', 'איפה יש יותר?', 'Which Has More?']]
@@ -393,6 +394,8 @@ export function buildSeedDocs(): SeedDoc[] {
       // סיפור עם תמונות — כיתה א' (סיפורים קלים) וכיתה ב' (כולם)
       if (s.id === 'hebrew' && grade <= 2) {
         const stories = grade === 1 ? STORIES.filter((x) => x.level === 1) : STORIES
+        if (grade === 1) docs.push({ collection: 'games', id: 'hebrew-g1-balloon-words', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'פוצצו את הבלון — מילים', titleEn: 'Balloon Pop — Words', config: { mode: 'balloon', kind: 'word' } } })
+        if (grade === 1) docs.push({ collection: 'games', id: 'hebrew-g1-balloon-letters', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'פוצצו את הבלון — אותיות', titleEn: 'Balloon Pop — Letters', config: { mode: 'balloon', kind: 'letter' } } })
         if (grade === 1) docs.push({ collection: 'games', id: 'hebrew-g1-monster-letters', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'האכילו את המפלצת — אותיות', titleEn: 'Feed the Monster — Letters', config: { mode: 'monster', kind: 'letter' } } })
         docs.push({ collection: 'games', id: `hebrew-g${grade}-read-story`, data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'סיפור עם תמונות', titleEn: 'Picture Stories', config: { mode: 'story', stories } } })
       }
