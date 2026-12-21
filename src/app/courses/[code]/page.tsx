@@ -45,7 +45,7 @@ export default async function CoursePage({ params }: { params: Params }) {
       />
       <section className="rounded-3xl bg-gradient-to-br from-slate-900 to-violet-800 p-6 text-white shadow-lg sm:p-10">
         <p className="text-sm font-semibold uppercase tracking-wide text-amber-300">הנדסאי בניין · קורס {code}</p>
-        <h1 className="mt-2 font-[family-name:var(--font-display)] text-3xl font-bold sm:text-4xl">
+        <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">
           תרגול למבחן מה״ט — {c.meta.name}
         </h1>
         <p className="mt-3 max-w-3xl text-lg/relaxed text-white/85">{c.meta.intro}</p>
@@ -88,7 +88,7 @@ export default async function CoursePage({ params }: { params: Params }) {
         <h2 className="mb-4 text-2xl font-bold">שאלות לדוגמה</h2>
         <SampleQuestions samples={c.samples} />
         <p className="mt-4">
-          <Link href={playHref} className="font-semibold text-violet-700 hover:underline">לכל השאלות ולמצב מבחן ←</Link>
+          <Link href={playHref} className="font-semibold text-[var(--plum)] hover:underline">לכל השאלות ולמצב מבחן ←</Link>
         </p>
       </section>
     </SeoShell>

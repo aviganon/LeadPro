@@ -4,12 +4,12 @@ import { APP_NAME } from '@/lib/constants'
 /** מעטפת פשוטה לדפי הנחיתה (רכיב שרת — כל הטקסט נשלח ב-HTML לגוגל). */
 export function SeoShell({ crumbs, children }: { crumbs: { href?: string; label: string }[]; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-violet-50 via-white to-amber-50 text-slate-800">
+    <div className="min-h-screen bg-mesh text-[var(--ink)]">
       <header className="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-        <Link href="/" className="font-[family-name:var(--font-display)] text-xl font-bold text-violet-700">
+        <Link href="/" className="font-display text-xl font-bold text-[var(--ink)]">
           {APP_NAME}
         </Link>
-        <Link href="/learn" className="rounded-full bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow hover:bg-violet-700">
+        <Link href="/learn" className="btn-candy btn-sun rounded-xl px-4 py-2 text-sm">
           כניסה למשחקים
         </Link>
       </header>
@@ -41,7 +41,7 @@ export function SampleQuestions({ samples }: { samples: { prompt: string; option
   return (
     <ol className="grid gap-3 sm:grid-cols-2">
       {samples.map((q, i) => (
-        <li key={i} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <li key={i} className="paper-card p-4">
           <p className="mb-2 font-semibold">{q.prompt}</p>
           <ul className="grid grid-cols-2 gap-1 text-sm">
             {q.options.map((o) => (

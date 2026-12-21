@@ -3,11 +3,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import * as Icons from 'lucide-react'
-import { ArrowRight, ArrowLeft, Loader2, Gamepad2, FileQuestion, BookOpen, Sparkles, Trophy, Target, ClipboardCheck, Calculator, Star, Flame } from 'lucide-react'
+import { ArrowRight, ArrowLeft, Loader2, Gamepad2, FileQuestion, BookOpen, Sparkles, Trophy, Target, ClipboardCheck, Calculator } from 'lucide-react'
 import { useLocale, pickLang } from '@/context/LocaleContext'
-import { LangToggle } from '@/components/LangToggle'
-import { UserMenu } from '@/components/UserMenu'
+import { SiteHeader, OwlGuide } from '@/components/SiteHeader'
+import { Art, GAME_ART, SUBJECT_ART } from '@/components/Art'
 import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { GamePlayer } from '@/components/games/GamePlayer'
@@ -17,39 +16,22 @@ import { AiTutor } from '@/components/AiTutor'
 import { SuggestContentButton } from '@/components/SuggestContentButton'
 import { Leaderboard } from '@/components/Leaderboard'
 import { StudyReference } from '@/components/StudyReference'
-import { LearningBackground } from '@/components/LearningBackground'
 import { ComputeExercise } from '@/components/ComputeExercise'
 import { GUIDED_SOLUTIONS } from '@/lib/guidedSolutions'
-import { levelTheme } from '@/lib/levelTheme'
 import { getSubjectBySlug, getGames, getQuestions, getMaterials } from '@/lib/db'
 import { examScopeFor } from '@/lib/leaderboard'
 import { getSubjectProgress, addQuizResult, addExamResult, readinessPct, readinessFromExam, getStars, getStreak, type SubjectProgress } from '@/lib/localProgress'
 import { getSavedName } from '@/lib/device'
-import { APP_NAME, APP_LOGO, gradeLabel } from '@/lib/constants'
+import { gradeLabel } from '@/lib/constants'
 import type { Subject, Game, Question, Material } from '@/types'
 
 type Difficulty = 'all' | 1 | 2 | 3
 
-// סגנון צבעוני לכל משחק — לפי מצב הקריאה (config.mode) או סוג המשחק.
-const GAME_STYLE: Record<string, { emoji: string; bg: string }> = {
-  pic2word: { emoji: '🖼️', bg: 'from-sky-400/25 to-sky-400/5' },
-  word2pic: { emoji: '🔤', bg: 'from-violet-400/25 to-violet-400/5' },
-  firstletter: { emoji: '🔡', bg: 'from-amber-400/25 to-amber-400/5' },
-  lastletter: { emoji: '🔚', bg: 'from-orange-400/25 to-orange-400/5' },
-  sentence: { emoji: '📖', bg: 'from-emerald-400/25 to-emerald-400/5' },
-  cloze: { emoji: '✏️', bg: 'from-teal-400/25 to-teal-400/5' },
-  buildword: { emoji: '🧩', bg: 'from-rose-400/25 to-rose-400/5' },
-  order: { emoji: '🔀', bg: 'from-indigo-400/25 to-indigo-400/5' },
-  rhyme: { emoji: '🎵', bg: 'from-fuchsia-400/25 to-fuchsia-400/5' },
-  syllable: { emoji: '👏', bg: 'from-lime-400/25 to-lime-400/5' },
-  quiz: { emoji: '❓', bg: 'from-primary/25 to-primary/5' },
-  flashcards: { emoji: '🃏', bg: 'from-cyan-400/25 to-cyan-400/5' },
-  memory: { emoji: '🧠', bg: 'from-pink-400/25 to-pink-400/5' },
-  reading: { emoji: '📖', bg: 'from-emerald-400/25 to-emerald-400/5' },
-}
-function gameVisual(g: Game): { emoji: string; bg: string } {
+// אייקון מצויר לכל משחק — לפי מצב הקריאה (config.mode) או סוג המשחק.
+const GAME_TINT = ['#FFF3C4', '#E4F4FF', '#FFE3E3', '#E3F7E6', '#EFE6FF', '#E0F7F4']
+function gameVisual(g: Game) {
   const mode = (g.config?.mode as string | undefined) || ''
-  return GAME_STYLE[mode] ?? GAME_STYLE[g.type] ?? { emoji: '🎮', bg: 'from-muted to-transparent' }
+  return GAME_ART[mode] ?? GAME_ART[g.type] ?? { art: 'ico_game_quiz' as const, emoji: '🎮' }
 }
 
 export default function SubjectHub() {
@@ -106,7 +88,6 @@ export default function SubjectHub() {
   }, [params.subject, grade])
 
   const subjName = subject ? pickLang(locale, subject.nameHe, subject.nameEn) : ''
-  const SubjIcon = (subject && (Icons[subject.icon as keyof typeof Icons] as React.ElementType)) || BookOpen
   // כיתות צעירות (א'–ב') מקבלות תצוגה ידידותית ומשחקית במקום הטאבים והמבחן
   const isKid = !!subject && subject.level === 'elementary' && grade <= 2
 
@@ -163,7 +144,6 @@ export default function SubjectHub() {
 
   // טבלת המנצחים מציגה ציוני מבחן בלבד
   const examScope = subject ? examScopeFor(subject.id, grade) : ''
-  const theme = levelTheme(subject?.level)
   const solutions = subject?.courseNumber ? GUIDED_SOLUTIONS[subject.courseNumber] ?? [] : []
 
   const onQuizComplete = (correct: number, total: number, score: number) => {
@@ -184,24 +164,12 @@ export default function SubjectHub() {
   ]
 
   return (
-    <div className="min-h-screen bg-mesh relative overflow-hidden">
-      <LearningBackground accent={theme?.accent} />
+    <div className={`min-h-screen bg-mesh relative overflow-hidden ${subject?.level === 'student' ? 'world-studio' : ''}`}>
       <div className="relative z-10">
-      <header className="glass sticky top-0 z-50">
-        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2">
-            <img src={APP_LOGO} alt={APP_NAME} className="w-9 h-9 rounded-2xl object-cover" width={36} height={36} />
-            <span className="font-bold gradient-text font-display">{APP_NAME}</span>
-          </Link>
-          <div className="flex items-center gap-1">
-            <LangToggle />
-            <UserMenu />
-          </div>
-        </div>
-      </header>
+      <SiteHeader />
 
       <main className="container mx-auto px-6 py-8 max-w-5xl">
-        <Button variant="ghost" size="sm" asChild className="mb-4 gap-1">
+        <Button variant="outline" size="sm" asChild className="mb-5 gap-1">
           <Link href="/learn"><Back className="w-4 h-4" />{t('learn.back')}</Link>
         </Button>
 
@@ -214,86 +182,57 @@ export default function SubjectHub() {
         ) : (
           <>
             {!isKid && (
-            <div className="flex items-center gap-4 mb-8">
-              <div
-                className="w-16 h-16 rounded-3xl flex items-center justify-center"
-                style={{ backgroundColor: `color-mix(in oklch, ${subject.color} 18%, transparent)`, color: subject.color }}
-              >
-                <SubjIcon className="w-8 h-8" />
-              </div>
-              <div>
-                <h1 className="text-3xl font-bold font-display">{subjName}</h1>
-                <p className="text-muted-foreground">
-                  {subject.level === 'student'
-                    ? `${t('learn.year')} ${grade}`
-                    : `${t('learn.grade')} ${gradeLabel(grade)}`}
-                </p>
-              </div>
-            </div>
+              <SubjectBanner subject={subject} name={subjName}
+                sub={subject.level === 'student' ? (subject.courseNumber ? `קורס ${subject.courseNumber} · ${t('learn.year')} ${grade}` : `${t('learn.year')} ${grade}`) : `${t('learn.grade')} ${gradeLabel(grade)}`} />
             )}
 
             {isKid ? (
               /* ===== תצוגת כיתות צעירות — ידידותית, משחקית, עם ארנק כוכבים ===== */
               <div className="animate-slide-up">
-                <div className="rounded-[2rem] p-6 mb-8 border border-border bg-gradient-to-br from-primary/15 via-accent/10 to-fun/10">
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <div
-                      className="w-20 h-20 rounded-[1.4rem] flex items-center justify-center shadow-sm shrink-0"
-                      style={{ backgroundColor: `color-mix(in oklch, ${subject.color} 22%, white)`, color: subject.color }}
-                    >
-                      <SubjIcon className="w-11 h-11" />
+                <SubjectBanner subject={subject} name={subjName} sub={`כיתה ${gradeLabel(grade)}׳ · היי! בואו נשחק ונלמד 🎈`} kid>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex items-center gap-2 rounded-3xl bg-white/90 px-4 py-2 shadow-md">
+                      <Art name="reward_star" fallback="⭐" size={44} />
+                      <div className="leading-none">
+                        <div className="font-display text-3xl font-bold tabular-nums text-[var(--ink)]">{stars}</div>
+                        <div className="mt-1 text-xs font-semibold text-[var(--ink)]/70">כוכבים שלי</div>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <h1 className="text-3xl font-extrabold font-display leading-tight">{subjName}</h1>
-                      <p className="text-muted-foreground">היי! בואו נשחק ונלמד 🎈</p>
-                    </div>
-                    <div className="sm:mr-auto flex items-center gap-2 flex-wrap">
-                      <div className="flex items-center gap-3 px-5 py-3 rounded-3xl bg-amber-400/20 text-amber-600 border border-amber-400/40">
-                        <Star className="w-8 h-8 fill-current" />
+                    {streak > 0 && (
+                      <div className="flex items-center gap-2 rounded-3xl bg-white/90 px-4 py-2 shadow-md">
+                        <Art name="reward_flame" fallback="🔥" size={40} />
                         <div className="leading-none">
-                          <div className="text-3xl font-extrabold tabular-nums">{stars}</div>
-                          <div className="text-xs mt-1">כוכבים שלי</div>
+                          <div className="font-display text-2xl font-bold tabular-nums text-[var(--ink)]">{streak}</div>
+                          <div className="mt-1 text-xs font-semibold text-[var(--ink)]/70">ימים ברצף</div>
                         </div>
                       </div>
-                      {streak > 0 && (
-                        <div className="flex items-center gap-2 px-4 py-3 rounded-3xl bg-orange-400/20 text-orange-600 border border-orange-400/40">
-                          <Flame className="w-7 h-7 fill-current" />
-                          <div className="leading-none">
-                            <div className="text-2xl font-extrabold tabular-nums">{streak}</div>
-                            <div className="text-xs mt-1">ימים ברצף</div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
-                </div>
+                </SubjectBanner>
 
                 {activeGame ? (
                   <div>
-                    <Button variant="ghost" size="sm" onClick={() => setActiveGame(null)} className="mb-4 gap-1">
+                    <Button variant="outline" size="sm" onClick={() => setActiveGame(null)} className="mb-4 gap-1">
                       <Back className="w-4 h-4" />חזרה למשחקים
                     </Button>
                     <GamePlayer game={activeGame} questionBank={quizQuestions} />
                   </div>
                 ) : (
                   <>
-                    <h2 className="text-xl font-extrabold font-display mb-4 flex items-center gap-2">
-                      <Gamepad2 className="w-6 h-6 text-primary" />בחרו משחק
-                    </h2>
+                    <OwlGuide pose="owl_point" text="בחרו משחק — כל משחק מוסיף כוכבים!" size={84} className="mb-5" />
                     {games.length === 0 ? (
                       <div className="py-12 text-center text-muted-foreground">{t('subject.noContent')}</div>
                     ) : (
-                      <div className="grid gap-4 grid-cols-2 lg:grid-cols-3">
-                        {games.map((g) => {
+                      <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+                        {games.map((g, i) => {
                           const v = gameVisual(g)
                           return (
-                            <button
-                              key={g.id}
-                              onClick={() => setActiveGame(g)}
-                              className={`relative overflow-hidden rounded-3xl p-5 border-2 border-border/70 hover-lift flex flex-col items-center gap-3 text-center bg-gradient-to-br ${v.bg}`}
-                            >
-                              <span className="w-20 h-20 rounded-[1.3rem] bg-card shadow-sm border border-border/50 flex items-center justify-center text-5xl">{v.emoji}</span>
-                              <span className="font-bold font-display leading-tight">{pickLang(locale, g.titleHe, g.titleEn)}</span>
+                            <button key={g.id} onClick={() => setActiveGame(g)} style={{ '--i': i } as React.CSSProperties}
+                              className="rise paper-card paper-card-hover group flex flex-col items-center gap-2 p-4 text-center">
+                              <span className="flex aspect-square w-full max-w-[9rem] items-center justify-center rounded-[1.4rem]" style={{ background: GAME_TINT[i % GAME_TINT.length] }}>
+                                <Art name={v.art} fallback={v.emoji} className="h-[82%] w-[82%] object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+                              </span>
+                              <span className="font-display text-lg font-bold leading-tight">{pickLang(locale, g.titleHe, g.titleEn)}</span>
                             </button>
                           )
                         })}
@@ -319,7 +258,7 @@ export default function SubjectHub() {
             ) : (
             <>
             {/* Readiness / progress */}
-            <div className="gradient-card rounded-3xl border border-border p-5 mb-6">
+            <div className="paper-card mb-6 p-5">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2 font-bold font-display">
                   <Target className="w-5 h-5 text-primary" />{t('ready.title')}
@@ -331,7 +270,7 @@ export default function SubjectHub() {
               {progress && (progress.answered > 0 || progress.examsTaken > 0) ? (
                 <>
                   <div className="h-3 rounded-full bg-muted overflow-hidden mb-3">
-                    <div className="h-full bg-gradient-to-l from-primary to-accent transition-all" style={{ width: `${readinessPct(progress)}%` }} />
+                    <div className="h-full rounded-full bg-[linear-gradient(90deg,var(--sea),var(--sun))] transition-all" style={{ width: `${readinessPct(progress)}%` }} />
                   </div>
                   <div className="flex gap-4 text-sm text-muted-foreground flex-wrap">
                     <span className="flex items-center gap-1">
@@ -348,13 +287,13 @@ export default function SubjectHub() {
               )}
             </div>
 
-            <div className="flex items-center justify-between gap-3 flex-wrap mb-4 rounded-2xl border border-amber-400/30 bg-amber-400/5 px-4 py-3">
+            <div className="paper-card mb-5 flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <span className="text-sm text-muted-foreground">יש לכם סיכום, שאלה או מבחן מהקורס? שתפו — אחרי בדיקה זה יעזור לכולם.</span>
               <SuggestContentButton subjectId={subject.id} subjectName={subjName} level={subject.level} grade={grade} compact />
             </div>
 
             <Tabs defaultValue="games">
-              <TabsList className="w-full flex-wrap h-auto">
+              <TabsList className="h-auto w-full flex-wrap gap-1 rounded-2xl border-2 border-border bg-card p-1.5">
                 <TabsTrigger value="games" className="flex-1 gap-1.5"><Gamepad2 className="w-4 h-4" />{t('subject.games')}</TabsTrigger>
                 <TabsTrigger value="questions" className="flex-1 gap-1.5"><FileQuestion className="w-4 h-4" />{t('subject.questions')}</TabsTrigger>
                 <TabsTrigger value="exam" className="flex-1 gap-1.5"><ClipboardCheck className="w-4 h-4" />{t('subject.exam')}</TabsTrigger>
@@ -378,16 +317,13 @@ export default function SubjectHub() {
                   <div className="py-12 text-center text-muted-foreground">{t('subject.noContent')}</div>
                 ) : (
                   <div className="grid gap-4 sm:grid-cols-2">
-                    {games.map((g) => {
+                    {games.map((g, i) => {
                       const v = gameVisual(g)
                       return (
-                        <button
-                          key={g.id}
-                          onClick={() => setActiveGame(g)}
-                          className={`relative overflow-hidden rounded-3xl p-5 border border-border hover-lift flex items-center gap-4 text-right bg-gradient-to-br ${v.bg}`}
-                        >
-                          <span className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border/50 flex items-center justify-center text-4xl shrink-0">{v.emoji}</span>
-                          <span className="font-bold text-lg font-display">{pickLang(locale, g.titleHe, g.titleEn)}</span>
+                        <button key={g.id} onClick={() => setActiveGame(g)} style={{ '--i': i } as React.CSSProperties}
+                          className="rise paper-card paper-card-hover group flex items-center gap-4 p-4 text-right">
+                          <Art name={v.art} fallback={v.emoji} size={64} className="shrink-0 transition-transform group-hover:scale-110 group-hover:-rotate-6" />
+                          <span className="font-display text-lg font-bold">{pickLang(locale, g.titleHe, g.titleEn)}</span>
                         </button>
                       )
                     })}
@@ -465,11 +401,9 @@ export default function SubjectHub() {
                             <button
                               key={sol.id}
                               onClick={() => setActiveSol(sol.id)}
-                              className="gradient-card rounded-3xl p-5 border border-border hover-lift flex items-start gap-3 text-right"
+                              className="paper-card paper-card-hover flex items-start gap-3 p-5 text-right"
                             >
-                              <div className="w-11 h-11 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
-                                <Calculator className="w-5 h-5" />
-                              </div>
+                              <Art name="owl_grad" fallback="📐" size={48} className="shrink-0" />
                               <div className="min-w-0">
                                 <div className="font-bold font-display">{sol.title}</div>
                                 <div className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{sol.question}</div>
@@ -498,6 +432,28 @@ export default function SubjectHub() {
           </>
         )}
       </main>
+      </div>
+    </div>
+  )
+}
+
+/** כותרת מקצוע מצוירת: אי (ילדים), סטודיו (סטודנטים) או צבע המקצוע. */
+function SubjectBanner({ subject, name, sub, kid, children }: { subject: Subject; name: string; sub: string; kid?: boolean; children?: React.ReactNode }) {
+  const art = SUBJECT_ART[subject.slug]
+  const studio = subject.level === 'student'
+  const img = art ? art.island : studio ? 'bg_student_land' as const : null
+  return (
+    <div className="rise relative mb-8 overflow-hidden rounded-[2rem] shadow-[0_6px_0_var(--border),0_24px_50px_-28px_rgb(29_43_83/0.6)]"
+      style={{ background: img ? undefined : `linear-gradient(135deg, ${subject.color}, var(--sea))` }}>
+      {img && <Art name={img} fallback="" drop={false} priority className="absolute inset-0 h-full w-full object-cover" />}
+      <div aria-hidden className={`absolute inset-0 ${studio ? 'bg-[linear-gradient(270deg,rgb(15_30_54/0.95)_10%,rgb(15_30_54/0.55)_70%,rgb(15_30_54/0.2))]' : 'bg-[linear-gradient(270deg,rgb(255_248_236/0.92)_10%,rgb(255_248_236/0.55)_55%,transparent)]'}`} />
+      <div className={`relative flex flex-wrap items-center gap-4 p-6 ${kid ? 'min-h-56 md:min-h-64' : 'min-h-40'}`}>
+        {art && <Art name={art.icon} fallback={art.emoji} className="bob h-20 w-20 shrink-0 md:h-24 md:w-24" />}
+        <div className="min-w-0">
+          <h1 className={`font-display font-bold leading-tight ${kid ? 'text-4xl md:text-5xl' : 'text-3xl md:text-4xl'}`} style={studio ? undefined : { color: 'var(--ink)' }}>{name}</h1>
+          <p className={studio ? 'text-[var(--draft)]/80' : 'font-semibold text-[var(--ink)]/75'}>{sub}</p>
+        </div>
+        {children && <div className="sm:mr-auto">{children}</div>}
       </div>
     </div>
   )

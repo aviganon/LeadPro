@@ -17,14 +17,14 @@ export const metadata: Metadata = {
 export default function GamesHub() {
   return (
     <SeoShell crumbs={[{ href: '/', label: 'דף הבית' }, { label: 'משחקי לימוד' }]}>
-      <h1 className="font-[family-name:var(--font-display)] text-3xl font-bold sm:text-4xl">משחקי לימוד לילדים — בחינם</h1>
+      <h1 className="font-display text-3xl font-bold sm:text-4xl">משחקי לימוד לילדים — בחינם</h1>
       <p className="mt-3 max-w-3xl text-lg/relaxed text-slate-600">{description}</p>
 
       <div className="mt-8 grid gap-6 sm:grid-cols-2">
         {SEO_SUBJECTS.map((s) => {
           const info = SUBJECT_INFO[s]
           return (
-            <section key={s} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+            <section key={s} className="paper-card p-5">
               <h2 className="text-2xl font-bold" style={{ color: info.color }}>
                 <span aria-hidden>{info.emoji} </span>משחקי {info.name}
               </h2>
@@ -47,7 +47,7 @@ export default function GamesHub() {
         <ul className="mt-3 space-y-2">
           {Object.entries(SEO_COURSES).map(([code, c]) => (
             <li key={code}>
-              <Link href={`/courses/${code}`} className="font-semibold text-violet-700 hover:underline">
+              <Link href={`/courses/${code}`} className="font-semibold text-[var(--plum)] hover:underline">
                 {c.name} (קורס {code}) — תרגול ומבחנים
               </Link>
             </li>

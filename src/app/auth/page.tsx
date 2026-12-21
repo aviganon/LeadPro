@@ -10,6 +10,7 @@ import {
   Gamepad2, Sparkles, GraduationCap, Trophy,
 } from 'lucide-react'
 import { APP_LOGO, APP_NAME } from '@/lib/constants'
+import { Art } from '@/components/Art'
 import { syncSessionCookies } from '@/lib/sessionCookieClient'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -88,10 +89,11 @@ function AuthPageContent() {
   return (
     <div className="min-h-screen flex bg-mesh">
       {/* Left side - Decorative */}
-      <div className="hidden lg:flex lg:w-1/2 gradient-hero relative overflow-hidden">
-        <div className="absolute -top-20 -right-20 w-96 h-96 rounded-full bg-white/10 animate-float" />
-        <div className="absolute -bottom-40 -left-40 w-[500px] h-[500px] rounded-full bg-white/5 animate-float-slow" />
-        <div className="absolute top-1/2 right-1/3 w-64 h-64 rounded-full bg-white/10 animate-float-delay-1" />
+      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden isolate">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/art/hero_port.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(29_43_83/0.82)_0%,rgb(29_43_83/0.45)_45%,rgb(29_43_83/0.1)_100%)]" />
+        <div className="absolute bottom-6 left-6 w-40 owl-idle"><Art name="owl_wave" fallback="🦉" className="h-auto w-full" /></div>
 
         <div className="relative z-10 flex flex-col justify-center px-12 text-white">
           <Link href="/" className="flex items-center gap-3 mb-12">
@@ -106,7 +108,7 @@ function AuthPageContent() {
           </Link>
 
           <h1 className="text-4xl font-bold mb-4 leading-tight font-display">
-            לומדים תוך כדי משחק 🚀
+            לומדים עד הפסגה 🏔️
           </h1>
 
           <p className="text-xl text-white/80 mb-8 max-w-md">
@@ -140,7 +142,7 @@ function AuthPageContent() {
             <span className="text-xl font-bold gradient-text font-display">{APP_NAME}</span>
           </Link>
 
-          <Card className="border-0 shadow-xl">
+          <Card>
             <CardHeader className="text-center pb-2">
               <CardTitle className="text-2xl font-display">
                 {mode === 'login' && 'ברוכים השבים! 👋'}

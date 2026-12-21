@@ -3,22 +3,16 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '@/context/AuthContext'
-import { useLocale, pickLang } from '@/context/LocaleContext'
-import { Button } from '@/components/ui/button'
 import { LangToggle } from '@/components/LangToggle'
 import { UserMenu } from '@/components/UserMenu'
-import { LearningBackground } from '@/components/LearningBackground'
-import { LEVEL_THEME } from '@/lib/levelTheme'
+import { Art, SUBJECT_ART, type ArtName } from '@/components/Art'
 import { getGlobalStats, getStars, getStreak } from '@/lib/localProgress'
-import { LEVELS, APP_LOGO, APP_NAME } from '@/lib/constants'
-import {
-  Gamepad2, Sparkles, GraduationCap, ArrowLeft, ArrowRight, FileQuestion,
-  Trophy, Brain, Star, Target, Compass, MousePointerClick, Award, Flame, type LucideIcon,
-} from 'lucide-react'
+import { APP_LOGO, APP_NAME } from '@/lib/constants'
+import { SEO_COURSES } from '@/lib/courses'
 
 // ===== עזרי אנימציה =====
 
-/** מגלה את הילדים בהחלקה עדינה כשהם נכנסים לתצוגה (scroll reveal). */
+/** מגלה את הילדים בהחלקה עדינה כשהם נכנסים לתצוגה. */
 function Reveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
   const ref = useRef<HTMLDivElement>(null)
   const [shown, setShown] = useState(false)
@@ -30,18 +24,16 @@ function Reveal({ children, className, delay = 0 }: { children: React.ReactNode;
       io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setShown(true) }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' })
       io.observe(el)
     }
-    // רשת ביטחון — לעולם לא להשאיר תוכן נסתר גם אם ה-observer לא נורה
     const fb = window.setTimeout(() => setShown(true), 1200)
     return () => { io?.disconnect(); window.clearTimeout(fb) }
   }, [])
   return (
-    <div ref={ref} className={`transition-all duration-700 ease-out ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'} ${className ?? ''}`} style={{ transitionDelay: `${delay}ms` }}>
+    <div ref={ref} className={`transition-all duration-700 ease-out ${shown ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'} ${className ?? ''}`} style={{ transitionDelay: `${delay}ms` }}>
       {children}
     </div>
   )
 }
 
-/** מונה שמטפס מ-0 ליעד כשנכנס לתצוגה. */
 function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const [n, setN] = useState(0)
@@ -52,10 +44,9 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
       if (!e.isIntersecting) return
       io.disconnect()
       const start = performance.now()
-      const dur = 1000
       const tick = (now: number) => {
-        const p = Math.min(1, (now - start) / dur)
-        setN(Math.round(to * (0.5 - Math.cos(p * Math.PI) / 2)))   // ease-in-out
+        const p = Math.min(1, (now - start) / 1100)
+        setN(Math.round(to * (1 - Math.pow(1 - p, 3))))
         if (p < 1) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
@@ -66,45 +57,61 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
   return <span ref={ref}>{n.toLocaleString('he-IL')}{suffix}</span>
 }
 
-const ROTATE_HE = ['חשבון', 'אנגלית', 'בטיחות בבנייה', 'מדעים', 'הנדסה', 'לימודי מבנים']
-const ROTATE_EN = ['Math', 'English', 'Safety', 'Science', 'Engineering', 'Structures']
+/** ענן מצויר (CSS) שנע לאט. */
+function Cloud({ className, delay = '0s' }: { className: string; delay?: string }) {
+  return (
+    <div aria-hidden className={`absolute cloud-drift ${className}`} style={{ animationDelay: delay }}>
+      <div className="relative h-full w-full">
+        <span className="absolute bottom-0 left-0 h-[55%] w-full rounded-full bg-white/90" />
+        <span className="absolute bottom-[25%] left-[18%] h-[70%] w-[42%] rounded-full bg-white/90" />
+        <span className="absolute bottom-[20%] left-[45%] h-[85%] w-[38%] rounded-full bg-white/90" />
+      </div>
+    </div>
+  )
+}
+
+const ROTATE = ['חשבון', 'קריאה', 'אנגלית', 'מדעים', 'בטיחות בבנייה', 'סטטיקה']
+
+const SUBJECTS: { id: keyof typeof SUBJECT_ART; name: string; desc: string; color: string }[] = [
+  { id: 'math', name: 'אי החשבון', desc: 'מגדלי מספרים, חשבונייה ובעיות מילוליות', color: 'var(--plum)' },
+  { id: 'hebrew', name: 'יער הקריאה', desc: '11 משחקי קריאה עם ניקוד והקראה קולית', color: '#D6457F' },
+  { id: 'english', name: 'נמל האנגלית', desc: 'מילים, דקדוק וכרטיסיות — מפליגים לאנגלית', color: '#1F9C92' },
+  { id: 'science', name: 'גבעת המדע', desc: 'גוף האדם, טבע, חומרים, אנרגיה וחלל', color: '#3E9A4B' },
+]
+const GRADES = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳']
 
 function Navbar() {
   const { user } = useAuth()
-  const { t } = useLocale()
   const [points, setPoints] = useState(0)
-
   // eslint-disable-next-line react-hooks/set-state-in-effect -- post-hydration read from localStorage
   useEffect(() => { setPoints(getStars() + getGlobalStats().points) }, [])
 
   return (
     <nav className="fixed top-0 inset-x-0 z-50 glass">
-      <div className="container mx-auto px-6 h-16 flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-2 group shrink-0">
-          <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-10 h-10 rounded-2xl shadow-md object-cover group-hover:scale-110 transition-transform" width={40} height={40} />
-          <span className="text-xl font-bold gradient-text font-display hidden sm:inline">{APP_NAME}</span>
+      <div className="container mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <Link href="/" className="flex items-center gap-2.5 group shrink-0">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={APP_LOGO} alt="" className="w-10 h-10 rounded-2xl shadow-md object-cover group-hover:rotate-[-6deg] transition-transform" width={40} height={40} />
+          <span className="leading-none">
+            <span className="block text-xl font-bold font-display text-[var(--ink)]">{APP_NAME}</span>
+            <span className="hidden sm:block text-[11px] font-semibold text-[var(--plum)]">לומדים עד הפסגה</span>
+          </span>
         </Link>
+        <div className="hidden md:flex items-center gap-1 text-sm font-semibold">
+          <Link href="/games" className="rounded-xl px-3 py-2 hover:bg-secondary">משחקים</Link>
+          <Link href="/courses/6966" className="rounded-xl px-3 py-2 hover:bg-secondary">מבחני מה״ט</Link>
+          <a href="#islands" className="rounded-xl px-3 py-2 hover:bg-secondary">האיים</a>
+        </div>
         <div className="flex items-center gap-2 min-w-0">
-          {user ? (
-            <>
-              <div className="hidden sm:flex flex-col items-end leading-tight min-w-0">
-                <span className="text-sm font-medium truncate max-w-[10rem]">ברוך הבא, {user.name} 👋</span>
-                {points > 0 && (
-                  <span className="text-xs text-muted-foreground flex items-center gap-1">
-                    <Star className="w-3 h-3 fill-fun text-fun" />{points.toLocaleString('he-IL')} נקודות
-                  </span>
-                )}
-              </div>
-              <Button size="sm" asChild className="rounded-2xl"><Link href="/learn">{t('nav.learn')}</Link></Button>
-              <LangToggle />
-              <UserMenu />
-            </>
-          ) : (
-            <>
-              <LangToggle />
-              <UserMenu />
-            </>
+          {points > 0 && (
+            <span className="chip !py-1 text-[var(--ink)]" title="הכוכבים שצברת">
+              <Art name="reward_star" fallback="⭐" size={20} />
+              {points.toLocaleString('he-IL')}
+            </span>
           )}
+          {user && <Link href="/learn" className="btn-candy btn-sun hidden sm:inline-flex h-9 items-center rounded-xl px-4 text-sm">ללמוד</Link>}
+          <LangToggle />
+          <UserMenu />
         </div>
       </div>
     </nav>
@@ -112,223 +119,280 @@ function Navbar() {
 }
 
 export default function HomePage() {
-  const { t, dir, locale } = useLocale()
-  const Arrow = dir === 'rtl' ? ArrowLeft : ArrowRight
-
-  // מילה מתחלפת בכותרת
-  const words = dir === 'rtl' ? ROTATE_HE : ROTATE_EN
+  const { user } = useAuth()
   const [wi, setWi] = useState(0)
   useEffect(() => { const id = window.setInterval(() => setWi((i) => i + 1), 2200); return () => window.clearInterval(id) }, [])
-  const word = words[wi % words.length]
+  const word = ROTATE[wi % ROTATE.length]
 
-  // התקדמות אישית (עובד גם בלי הרשמה)
   const [stats, setStats] = useState({ points: 0, answered: 0, subjects: 0, streak: 0 })
   // eslint-disable-next-line react-hooks/set-state-in-effect -- post-hydration read from localStorage
   useEffect(() => { const g = getGlobalStats(); setStats({ ...g, points: getStars() + g.points, streak: getStreak().streak }) }, [])
-  const hasProgress = stats.answered > 0 || stats.subjects > 0 || stats.points > 0
+  const hasProgress = stats.answered > 0 || stats.points > 0
 
-  const features: { icon: LucideIcon; title: string; desc: string; color: string }[] = [
-    { icon: Gamepad2, title: t('home.f1Title'), desc: t('home.f1Desc'), color: 'text-primary bg-primary/10' },
-    { icon: Brain, title: t('home.f2Title'), desc: t('home.f2Desc'), color: 'text-accent bg-accent/10' },
-    { icon: Sparkles, title: t('home.f3Title'), desc: t('home.f3Desc'), color: 'text-fun bg-fun/10' },
-    { icon: Award, title: 'מבחנים אמיתיים', desc: 'מבחני מה"ט אמיתיים, מתוזמנים ומדורגים — עם טבלת מנצחים.', color: 'text-success bg-success/10' },
-  ]
-
-  const steps: { icon: LucideIcon; title: string; desc: string }[] = [
-    { icon: Compass, title: 'בוחרים', desc: 'רמה, כיתה/שנה ומקצוע — והכל מתאים את עצמו אליכם.' },
-    { icon: Gamepad2, title: 'מתרגלים', desc: 'משחקים, שאלות וחומרי עזר — לומדים בלי לשים לב.' },
-    { icon: Trophy, title: 'מצליחים', desc: 'ניגשים למבחן, צוברים נקודות ומטפסים בטבלה.' },
-  ]
+  // ינשופי קופץ כשלוחצים עליו
+  const [hop, setHop] = useState(0)
 
   return (
-    <div className="min-h-screen bg-mesh relative overflow-hidden">
-      <LearningBackground />
-      <div className="relative z-10">
-        <Navbar />
+    <div className="min-h-screen bg-mesh relative overflow-x-hidden text-[var(--ink)]">
+      <Navbar />
 
-        {/* ===== Hero ===== */}
-        <section className="relative pt-32 pb-16 px-6">
-          {/* כדורי גרדיאנט עדינים */}
-          <div className="absolute top-28 right-[14%] w-28 h-28 rounded-[2rem] bg-primary/15 animate-float-slow blur-md" />
-          <div className="absolute top-52 left-[12%] w-16 h-16 rounded-2xl bg-accent/20 animate-float blur-md" />
-          <div className="absolute bottom-6 right-[24%] w-20 h-20 rounded-full bg-fun/15 animate-float-delay-2 blur-md" />
+      {/* ===== HERO — האי והפסגה ===== */}
+      <section className="relative isolate min-h-[100svh] overflow-hidden">
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/art/hero_port.webp" />
+          { }
+          <img src="/art/hero_land.webp" alt="אי הלמידה — שביל שמטפס מהחוף אל המצפה שבפסגה" fetchPriority="high"
+            className="absolute inset-0 -z-20 h-full w-full object-cover object-[50%_70%] md:object-center" />
+        </picture>
+        {/* שמיים בהירים מאחורי הכותרת + מעבר רך לנייר בתחתית */}
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(143_211_255/0.75)_0%,rgb(143_211_255/0.25)_32%,transparent_50%,transparent_80%,#FFF8EC_100%)]" />
+        <Cloud className="top-[16%] right-[6%] h-14 w-36 opacity-90" />
+        <Cloud className="top-[26%] left-[4%] h-10 w-28 opacity-80" delay="-5s" />
+        <Cloud className="top-[9%] left-[34%] h-8 w-24 opacity-70" delay="-9s" />
 
-          <div className="container mx-auto max-w-4xl text-center relative z-10">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium mb-6 animate-pop">
-              <GraduationCap className="w-4 h-4" />
-              פלטפורמת למידה, משחקים ומבחנים
+        <div className="container relative mx-auto px-5 pt-28 md:pt-32 text-center">
+          {/* הילה בהירה מאחורי הטקסט — קריאות על רקע ההר */}
+          <div aria-hidden className="absolute left-1/2 top-16 -z-10 h-[26rem] w-[min(52rem,100%)] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgb(255_250_240/0.8)_0%,rgb(255_250_240/0.45)_45%,transparent_70%)] blur-xl" />
+          <p className="rise inline-flex items-center gap-2 chip !bg-white/85 !border-white text-[var(--plum)]" style={{ '--i': 0 } as React.CSSProperties}>
+            <Art name="reward_star" fallback="⭐" size={20} priority />
+            משחקי לימוד, תרגול ומבחנים — בחינם
+          </p>
+          <h1 className="rise mt-4 font-display font-bold leading-[0.95] tracking-tight text-[clamp(3rem,9vw,6.5rem)] text-[var(--ink)] [text-shadow:0_3px_0_rgb(255_255_255/0.7)]" style={{ '--i': 1 } as React.CSSProperties}>
+            לומדים <span className="gradient-text [text-shadow:none] drop-shadow-[0_3px_0_rgb(255_255_255/0.8)]">עד הפסגה</span>
+          </h1>
+          <div className="rise mt-4 flex items-center justify-center gap-2 text-xl md:text-2xl font-display" style={{ '--i': 2 } as React.CSSProperties}>
+            <span className="font-semibold text-[var(--ink)]/80">היום מטפסים ב</span>
+            <span key={wi} className="animate-pop inline-block rounded-2xl bg-white px-4 py-1 font-bold text-[var(--plum)] shadow-[0_4px_0_#E8DCC4]">{word}</span>
+          </div>
+          <p className="rise mx-auto mt-4 max-w-xl text-lg font-medium text-[var(--ink)]/80" style={{ '--i': 3 } as React.CSSProperties}>
+            מכיתה א׳ ועד מבחני מה״ט — כל משחק הוא עוד צעד בשביל. צוברים כוכבים, שומרים על רצף, ומגיעים לפסגה.
+          </p>
+          <div className="rise mt-8 flex flex-col sm:flex-row items-center justify-center gap-3" style={{ '--i': 4 } as React.CSSProperties}>
+            <Link href="/learn" className="btn-candy btn-sun shine inline-flex h-14 items-center gap-2 rounded-2xl px-9 text-lg">
+              {hasProgress ? 'ממשיכים לטפס' : 'יאללה, מתחילים!'} <span aria-hidden>🚀</span>
+            </Link>
+            <a href="#studio" className="btn-candy btn-paper inline-flex h-14 items-center gap-2 rounded-2xl px-7 text-lg">
+              <Art name="ico_level_student" fallback="🎓" size={30} /> אני סטודנט/ית
+            </a>
+          </div>
+        </div>
+
+        {/* ינשופי מברך */}
+        <button type="button" onClick={() => setHop((h) => h + 1)} aria-label="ינשופי — לחצו עליו"
+          className="absolute bottom-[6%] left-[3%] md:left-[7%] w-28 md:w-44 cursor-pointer">
+          <div key={hop} className={hop ? 'owl-hop' : ''}>
+            <div className="owl-idle"><Art name={hop % 2 ? 'owl_cheer' : 'owl_wave'} fallback="🦉" className="w-full h-auto" priority /></div>
+          </div>
+          <span className="absolute -top-12 left-[70%] md:left-[85%] whitespace-nowrap rounded-2xl rounded-bl-sm bg-white px-3 py-2 text-sm font-bold shadow-lg">
+            {hop ? 'יש! בואו נטפס יחד 🎉' : 'היי! אני ינשופי 👋'}
+          </span>
+        </button>
+
+        {/* מספרים */}
+        <div className="absolute inset-x-0 bottom-5 hidden md:flex justify-center gap-3">
+          {[
+            { n: 1000, s: '+', l: 'שאלות ומשחקים', a: 'reward_star' as ArtName, e: '⭐' },
+            { n: 80, s: '+', l: 'משחקים', a: 'ico_game_memory' as ArtName, e: '🎮' },
+            { n: 330, s: '+', l: 'שאלות מה״ט', a: 'ico_game_exam' as ArtName, e: '📝' },
+          ].map((c) => (
+            <div key={c.l} className="chip !bg-white/90 !px-4 !py-2 shadow-md">
+              <Art name={c.a} fallback={c.e} size={26} />
+              <b className="text-lg font-display"><CountUp to={c.n} suffix={c.s} /></b>
+              <span className="text-[var(--ink)]/70">{c.l}</span>
             </div>
+          ))}
+        </div>
+      </section>
 
-            <h1 className="text-5xl md:text-7xl font-bold mb-5 font-display leading-tight animate-slide-up">
-              <span className="gradient-text animate-gradient" style={{ backgroundImage: 'linear-gradient(135deg, oklch(0.58 0.25 295), oklch(0.66 0.24 350), oklch(0.72 0.16 200), oklch(0.58 0.25 295))' }}>
-                {t('home.heroTitle')}
-              </span>
-            </h1>
-
-            {/* מילה מתחלפת */}
-            <div className="text-xl md:text-2xl font-display mb-6 animate-slide-up flex items-center justify-center gap-2 flex-wrap">
-              <span className="text-muted-foreground">{dir === 'rtl' ? 'לומדים' : 'Learning'}</span>
-              <span key={wi} className="inline-block font-bold animate-pop px-3 py-0.5 rounded-xl" style={{ background: 'var(--secondary)', color: 'var(--primary)' }}>{word}</span>
+      {/* ===== ההתקדמות שלי ===== */}
+      {hasProgress && (
+        <section className="px-5 -mt-4 relative z-10">
+          <Reveal className="container mx-auto max-w-4xl">
+            <div className="paper-card flex flex-wrap items-center justify-around gap-5 p-5 text-center">
+              <div className="flex items-center gap-2 font-display text-lg font-bold">
+                <Art name="owl_trophy" fallback="🏆" size={56} /> {user ? `כל הכבוד, ${user.name}!` : 'ההתקדמות שלך'}
+              </div>
+              <Stat art="reward_star" e="⭐" value={stats.points} label="כוכבים" />
+              <Stat art="reward_flame" e="🔥" value={stats.streak} label="ימים ברצף" />
+              <Stat art="ico_game_quiz" e="❓" value={stats.answered} label="שאלות שפתרת" />
             </div>
+          </Reveal>
+        </section>
+      )}
 
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-9 animate-slide-up">{t('home.heroSubtitle')}</p>
+      {/* ===== בחרו שביל ===== */}
+      <section className="px-5 py-16">
+        <div className="container mx-auto max-w-5xl">
+          <Reveal>
+            <h2 className="text-center font-display text-4xl md:text-5xl font-bold">באיזה שביל אתם?</h2>
+            <p className="mt-2 text-center text-lg text-[var(--ink)]/70">כל אחד מגיע לאי בשעה שמתאימה לו</p>
+          </Reveal>
+          <div className="mt-10 grid gap-5 md:grid-cols-3">
+            <PathCard i={0} href="/learn" art="ico_level_elementary" e="🎒" title="יסודי" time="בוקר על האי ☀️"
+              desc="מפת הרפתקאות, ינשופי מלווה, משחקי קריאה עם ניקוד וכוכבים על כל צעד." tone="bg-[linear-gradient(160deg,#FFF3C4,#FFE08A)]" />
+            <PathCard i={1} href="/learn" art="ico_level_middle" e="📚" title="חטיבה ותיכון" time="צהריים על הרמה 🌤️"
+              desc="תרגול ממוקד, חידונים ומבחני תרגול — בלי קישוטים מיותרים." tone="bg-[linear-gradient(160deg,#E4F4FF,#BFE6FF)]" />
+            <PathCard i={2} href="#studio" art="ico_level_student" e="🎓" title="סטודנטים והנדסאים" time="ערב במצפה 🌙"
+              desc="מבחני מה״ט אמיתיים, פתרונות מודרכים וסיכומים — בסטודיו שקט." tone="bg-[linear-gradient(160deg,#1E4E8C,#0F1E36)] text-[var(--draft)]" dark />
+          </div>
+        </div>
+      </section>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 animate-slide-up">
-              <Button size="lg" className="text-lg h-14 px-8 btn-shimmer rounded-2xl shadow-lg" asChild>
-                <Link href="/learn">{hasProgress ? 'המשך ללמוד' : t('home.cta')}<Arrow className="w-5 h-5 mr-2" /></Link>
-              </Button>
-              <Button size="lg" variant="outline" className="text-lg h-14 px-8 rounded-2xl bg-card/60 backdrop-blur-sm" asChild>
-                <a href="#how">{t('home.ctaSecondary')}</a>
-              </Button>
+      {/* ===== האיים ===== */}
+      <section id="islands" className="px-5 pb-16 scroll-mt-20">
+        <div className="container mx-auto max-w-6xl">
+          <Reveal>
+            <h2 className="text-center font-display text-4xl md:text-5xl font-bold">ארבעה איים, אינסוף משחקים</h2>
+            <p className="mt-2 text-center text-lg text-[var(--ink)]/70">בחרו אי וכיתה — ומתחילים לשחק. בלי הרשמה.</p>
+          </Reveal>
+          <div className="mt-10 grid gap-6 sm:grid-cols-2">
+            {SUBJECTS.map((s, i) => (
+              <Reveal key={s.id} delay={i * 90}>
+                <article className="paper-card paper-card-hover overflow-hidden">
+                  <div className="relative aspect-[16/8] overflow-hidden">
+                    <Art name={SUBJECT_ART[s.id].island} fallback={SUBJECT_ART[s.id].emoji} drop={false} className="h-full w-full object-cover transition-transform duration-700 hover:scale-105" />
+                    <div className="absolute -bottom-6 right-5 w-20 bob" style={{ animationDelay: `${i * -1.1}s` }}>
+                      <Art name={SUBJECT_ART[s.id].icon} fallback={SUBJECT_ART[s.id].emoji} className="w-full h-auto" />
+                    </div>
+                  </div>
+                  <div className="p-5 pt-7">
+                    <h3 className="font-display text-2xl font-bold" style={{ color: s.color }}>{s.name}</h3>
+                    <p className="mt-1 text-[var(--ink)]/75">{s.desc}</p>
+                    <div className="mt-4 flex flex-wrap gap-2" aria-label={`${s.name} — בחירת כיתה`}>
+                      {GRADES.map((g, gi) => (
+                        <Link key={g} href={`/learn/${s.id}?grade=${gi + 1}`}
+                          className="btn-candy btn-paper inline-flex h-10 min-w-12 items-center justify-center rounded-xl px-3 text-sm"
+                          aria-label={`${s.name} כיתה ${g}`}>
+                          {g}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ===== איך מטפסים ===== */}
+      <section className="px-5 pb-20">
+        <div className="container mx-auto max-w-5xl">
+          <Reveal><h2 className="text-center font-display text-4xl md:text-5xl font-bold">איך מטפסים?</h2></Reveal>
+          <div className="relative mt-12">
+            <svg aria-hidden viewBox="0 0 1000 120" className="absolute inset-x-0 top-10 hidden h-28 w-full md:block" preserveAspectRatio="none">
+              <path d="M40 90 C 220 -10, 330 130, 500 60 S 790 -10, 960 70" fill="none" stroke="#E8D3A8" strokeWidth="10" strokeLinecap="round" />
+              <path d="M40 90 C 220 -10, 330 130, 500 60 S 790 -10, 960 70" fill="none" stroke="var(--sun)" strokeWidth="10" strokeLinecap="round" className="path-draw" style={{ '--len': 1100 } as React.CSSProperties} />
+            </svg>
+            <div className="relative grid gap-8 md:grid-cols-3">
+              {[
+                { a: 'owl_point' as ArtName, e: '🦉', t: 'בוחרים שביל', d: 'רמה, כיתה ומקצוע — והאי מתאים את עצמו אליכם.' },
+                { a: 'ico_game_buildword' as ArtName, e: '🧩', t: 'משחקים ומתרגלים', d: 'כל משחק הוא תחנה. ינשופי מחמיא, מסביר ומעודד.' },
+                { a: 'owl_trophy' as ArtName, e: '🏆', t: 'מגיעים לפסגה', d: 'צוברים כוכבים ורצף ימים, וניגשים למבחן.' },
+              ].map((s, i) => (
+                <Reveal key={s.t} delay={i * 140} className="text-center">
+                  <div className="mx-auto flex h-36 w-36 items-center justify-center rounded-full bg-white shadow-[0_6px_0_#EFE2C6,0_18px_30px_-16px_rgb(29_43_83/0.4)]">
+                    <Art name={s.a} fallback={s.e} className="h-28 w-28 object-contain" />
+                  </div>
+                  <div className="mx-auto -mt-4 flex h-9 w-9 items-center justify-center rounded-full bg-[var(--plum)] font-display font-bold text-white shadow-md relative">{i + 1}</div>
+                  <h3 className="mt-3 font-display text-xl font-bold">{s.t}</h3>
+                  <p className="mx-auto mt-1 max-w-xs text-[var(--ink)]/70">{s.d}</p>
+                </Reveal>
+              ))}
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ===== כרטיסי רמות (כניסה מהירה) ===== */}
-        <section className="px-6 pb-8">
-          <div className="container mx-auto max-w-4xl grid gap-4 sm:grid-cols-3">
-            {LEVELS.map((l, i) => {
-              const th = LEVEL_THEME[l.id]
-              const Icon = th.icon
-              return (
-                <Reveal key={l.id} delay={i * 90}>
-                  <Link
-                    href="/learn"
-                    className="group relative flex items-center gap-4 rounded-3xl p-5 border border-border bg-card/70 backdrop-blur-sm overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
-                  >
-                    <span className="absolute inset-y-0 right-0 w-1.5" style={{ background: th.grad }} />
-                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-white shrink-0 transition-transform group-hover:scale-110 group-hover:rotate-3" style={{ background: th.grad, boxShadow: `0 8px 22px -8px ${th.accent}` }}>
-                      <Icon className="w-7 h-7" strokeWidth={1.75} />
-                    </div>
-                    <div className="min-w-0 text-right">
-                      <div className="font-bold font-display">{pickLang(locale, l.nameHe, l.nameEn)}</div>
-                      <div className="text-xs text-muted-foreground leading-snug">{th.tagline}</div>
-                    </div>
-                    <Arrow className="w-4 h-4 mr-auto opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: th.accent }} />
+      {/* ===== סטודיו — סטודנטים והנדסאים ===== */}
+      <section id="studio" className="world-studio relative isolate overflow-hidden scroll-mt-16">
+        <picture>
+          <source media="(max-width: 767px)" srcSet="/art/bg_student_port.webp" />
+          { }
+          <img src="/art/bg_student_land.webp" alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+        </picture>
+        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(270deg,rgb(15_30_54/0.96)_0%,rgb(15_30_54/0.85)_45%,rgb(15_30_54/0.35)_100%)] max-md:bg-[rgb(15_30_54/0.82)]" />
+        <div className="container mx-auto px-5 py-20 md:py-28">
+          <div className="max-w-xl">
+            <Reveal>
+              <p className="text-sm font-bold tracking-widest text-[var(--brass)]">ערב במצפה · הנדסאים וסטודנטים</p>
+              <h2 className="mt-3 font-display text-4xl md:text-6xl font-bold leading-tight">
+                המבחן מתקרב? <span className="gradient-text">בואו לסטודיו.</span>
+              </h2>
+              <p className="mt-4 text-lg text-[var(--draft)]/80">
+                שאלות ממבחני מה״ט אמיתיים, מצב מבחן עם ציון, פתרונות חישוביים מודרכים שלב-אחר-שלב וסיכומים לפי נושא.
+              </p>
+            </Reveal>
+            <div className="mt-8 grid gap-4">
+              {Object.entries(SEO_COURSES).map(([code, c], i) => (
+                <Reveal key={code} delay={i * 120}>
+                  <Link href={`/learn/${c.slug}`} className="paper-card group flex items-center gap-4 p-4 transition-transform hover:-translate-x-1">
+                    <Art name={i ? 'owl_grad' : 'ico_game_exam'} fallback={i ? '📐' : '🦺'} size={64} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-xl font-bold">{c.name}</span>
+                      <span className="block text-sm text-[var(--draft)]/70">קורס {code} · {i ? 'תרגילי חישוב עם פתרון מונפש' : '330+ שאלות, כולל מבחני מה״ט'}</span>
+                    </span>
+                    <span aria-hidden className="text-2xl text-[var(--brass)] transition-transform group-hover:-translate-x-1">←</span>
                   </Link>
                 </Reveal>
-              )
-            })}
-          </div>
-        </section>
-
-        {/* ===== מונים / התקדמות אישית ===== */}
-        <section className="px-6 py-10">
-          <div className="container mx-auto max-w-4xl">
-            {hasProgress ? (
-              <Reveal>
-                <div className="gradient-card rounded-3xl border border-border p-6 flex flex-wrap items-center justify-around gap-6 text-center">
-                  <div className="flex items-center gap-2 font-bold font-display text-lg"><Target className="w-5 h-5 text-primary" />ההתקדמות שלך</div>
-                  <Stat value={stats.points} label="נקודות" icon={Star} />
-                  <Stat value={stats.streak} label="ימים ברצף 🔥" icon={Flame} />
-                  <Stat value={stats.answered} label="שאלות שתרגלת" icon={FileQuestion} />
-                  <Stat value={stats.subjects} label="מקצועות" icon={GraduationCap} />
-                </div>
-              </Reveal>
-            ) : (
-              <Reveal>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {[
-                    { n: 3, s: '', label: 'רמות לימוד', icon: GraduationCap },
-                    { n: 200, s: '+', label: 'שאלות מבחן', icon: Award },
-                    { n: 6, s: '', label: 'מבחני מה"ט', icon: FileQuestion },
-                    { n: 3, s: '', label: 'סוגי משחקים', icon: Gamepad2 },
-                  ].map((c) => (
-                    <div key={c.label} className="rounded-3xl border border-border bg-card/70 backdrop-blur-sm p-5 text-center">
-                      <c.icon className="w-5 h-5 mx-auto mb-2 text-primary" />
-                      <div className="text-3xl font-bold gradient-text font-display"><CountUp to={c.n} suffix={c.s} /></div>
-                      <div className="text-xs text-muted-foreground mt-1">{c.label}</div>
-                    </div>
-                  ))}
-                </div>
-              </Reveal>
-            )}
-          </div>
-        </section>
-
-        {/* ===== Features ===== */}
-        <section id="features" className="py-12 px-6">
-          <div className="container mx-auto max-w-5xl">
-            <Reveal><h2 className="text-3xl md:text-4xl font-bold text-center font-display mb-10">למה <span className="gradient-text">{APP_NAME}</span>?</h2></Reveal>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              {features.map((f, i) => (
-                <Reveal key={i} delay={i * 90}>
-                  <div className="h-full gradient-card rounded-3xl p-6 border border-border hover-lift">
-                    <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${f.color}`}>
-                      <f.icon className="w-7 h-7" />
-                    </div>
-                    <h3 className="text-lg font-bold mb-1.5 font-display">{f.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{f.desc}</p>
-                  </div>
-                </Reveal>
               ))}
             </div>
+            <Link href="/learn" className="btn-candy mt-8 inline-flex h-12 items-center rounded-2xl px-7 text-base">לכל הקורסים</Link>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* ===== How it works ===== */}
-        <section id="how" className="py-12 px-6">
-          <div className="container mx-auto max-w-4xl">
-            <Reveal><h2 className="text-3xl md:text-4xl font-bold text-center font-display mb-12">איך זה עובד?</h2></Reveal>
-            <div className="grid sm:grid-cols-3 gap-6 relative">
-              {steps.map((s, i) => (
-                <Reveal key={i} delay={i * 120} className="relative">
-                  <div className="rounded-3xl border border-border bg-card/70 backdrop-blur-sm p-6 text-center h-full">
-                    <div className="relative w-16 h-16 mx-auto mb-4">
-                      <div className="absolute inset-0 rounded-2xl bg-primary/10 flex items-center justify-center text-primary"><s.icon className="w-8 h-8" /></div>
-                      <span className="absolute -top-2 -right-2 w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-bold flex items-center justify-center font-display">{i + 1}</span>
-                    </div>
-                    <h3 className="font-bold font-display text-lg mb-1.5">{s.title}</h3>
-                    <p className="text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
-                  </div>
-                </Reveal>
-              ))}
-            </div>
+      {/* ===== קריאה לפעולה ===== */}
+      <section className="px-5 py-20">
+        <Reveal className="container mx-auto max-w-4xl">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-[linear-gradient(135deg,var(--plum),#8E5BD0_55%,var(--sea))] px-8 py-14 text-center text-white shadow-[0_8px_0_#4B3285,0_30px_60px_-30px_rgb(108_74_182/0.8)]">
+            <div className="absolute -left-4 -bottom-4 w-36 md:w-48 owl-idle"><Art name="owl_cheer" fallback="🦉" className="w-full h-auto" /></div>
+            <div className="absolute right-6 top-6 w-14 bob"><Art name="reward_chest" fallback="🎁" className="w-full h-auto" /></div>
+            <h2 className="relative font-display text-4xl md:text-5xl font-bold">הצעד הראשון לוקח דקה</h2>
+            <p className="relative mx-auto mt-3 max-w-md text-lg text-white/85">בלי הרשמה ובלי תשלום. בוחרים, משחקים, ורואים את הכוכבים מצטברים.</p>
+            <Link href="/learn" className="btn-candy btn-sun shine relative mt-8 inline-flex h-14 items-center rounded-2xl px-10 text-lg">מתחילים לטפס 🚀</Link>
           </div>
-        </section>
+        </Reveal>
+      </section>
 
-        {/* ===== CTA ===== */}
-        <section className="py-16 px-6">
-          <div className="container mx-auto max-w-3xl">
-            <Reveal>
-              <div className="gradient-hero rounded-[2rem] p-12 text-center text-white relative overflow-hidden">
-                <div className="absolute -top-10 -right-10 w-40 h-40 rounded-full bg-white/10 animate-float" />
-                <div className="absolute -bottom-12 -left-12 w-52 h-52 rounded-full bg-white/10 animate-float-slow" />
-                <MousePointerClick className="w-10 h-10 mx-auto mb-4 relative z-10 opacity-90" />
-                <h2 className="text-3xl md:text-4xl font-bold mb-3 font-display relative z-10">{t('home.heroTitle')}</h2>
-                <p className="text-white/85 mb-8 relative z-10 max-w-md mx-auto">{t('home.heroSubtitle')}</p>
-                <Button size="lg" variant="secondary" className="text-lg h-14 px-8 rounded-2xl relative z-10 shadow-lg" asChild>
-                  <Link href="/learn">{t('home.cta')}<Arrow className="w-5 h-5 mr-2" /></Link>
-                </Button>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        <footer className="py-10 px-6 text-center text-sm text-muted-foreground">
-          <nav aria-label="משחקי לימוד" className="mb-4 flex flex-wrap justify-center gap-x-4 gap-y-2">
-            <Link href="/games" className="hover:underline">כל משחקי הלימוד</Link>
-            <Link href="/games/math/grade-1" className="hover:underline">חשבון לכיתה א׳</Link>
-            <Link href="/games/hebrew/grade-1" className="hover:underline">קריאה עם ניקוד לכיתה א׳</Link>
-            <Link href="/games/english/grade-3" className="hover:underline">אנגלית לכיתה ג׳</Link>
-            <Link href="/games/science/grade-4" className="hover:underline">מדע לכיתה ד׳</Link>
-            <Link href="/courses/6966" className="hover:underline">מבחן מה״ט בטיחות</Link>
-            <Link href="/courses/6902" className="hover:underline">סטטיקה ולימודי מבנים</Link>
-          </nav>
-          ©{new Date().getFullYear()} {APP_NAME}
-        </footer>
-      </div>
+      <footer className="border-t-2 border-[var(--border)] px-5 py-10 text-center text-sm text-[var(--ink)]/65">
+        <nav aria-label="משחקי לימוד" className="mb-4 flex flex-wrap justify-center gap-x-5 gap-y-2 font-medium">
+          <Link href="/games" className="hover:text-[var(--plum)]">כל משחקי הלימוד</Link>
+          <Link href="/games/math/grade-1" className="hover:text-[var(--plum)]">חשבון לכיתה א׳</Link>
+          <Link href="/games/hebrew/grade-1" className="hover:text-[var(--plum)]">קריאה עם ניקוד לכיתה א׳</Link>
+          <Link href="/games/english/grade-3" className="hover:text-[var(--plum)]">אנגלית לכיתה ג׳</Link>
+          <Link href="/games/science/grade-4" className="hover:text-[var(--plum)]">מדע לכיתה ד׳</Link>
+          <Link href="/courses/6966" className="hover:text-[var(--plum)]">מבחן מה״ט בטיחות</Link>
+          <Link href="/courses/6902" className="hover:text-[var(--plum)]">סטטיקה ולימודי מבנים</Link>
+        </nav>
+        © {new Date().getFullYear()} {APP_NAME} · לומדים עד הפסגה
+      </footer>
     </div>
   )
 }
 
-function Stat({ value, label, icon: Icon }: { value: number; label: string; icon: LucideIcon }) {
+function PathCard({ i, href, art, e, title, time, desc, tone, dark }: { i: number; href: string; art: ArtName; e: string; title: string; time: string; desc: string; tone: string; dark?: boolean }) {
   return (
-    <div>
-      <div className="text-3xl font-bold gradient-text font-display flex items-center justify-center gap-1.5">
-        <Icon className="w-5 h-5 text-fun" /><CountUp to={value} />
+    <Reveal delay={i * 110}>
+      <Link href={href} className={`group relative flex h-full flex-col rounded-[2rem] p-6 shadow-[0_6px_0_rgb(0_0_0/0.08),0_20px_40px_-24px_rgb(29_43_83/0.5)] transition-transform duration-300 hover:-translate-y-1.5 ${tone}`}>
+        <Art name={art} fallback={e} className="h-28 w-28 object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6" />
+        <span className={`mt-2 text-sm font-bold ${dark ? 'text-[var(--brass)]' : 'text-[var(--plum)]'}`}>{time}</span>
+        <h3 className={`font-display text-2xl font-bold ${dark ? 'font-serif' : ''}`}>{title}</h3>
+        <p className={`mt-1 ${dark ? 'text-[var(--draft)]/75' : 'text-[var(--ink)]/75'}`}>{desc}</p>
+        <span className={`mt-4 font-bold ${dark ? 'text-[var(--brass)]' : 'text-[var(--plum)]'}`}>בחירה ←</span>
+      </Link>
+    </Reveal>
+  )
+}
+
+function Stat({ art, e, value, label }: { art: ArtName; e: string; value: number; label: string }) {
+  return (
+    <div className="flex items-center gap-2">
+      <Art name={art} fallback={e} size={40} />
+      <div className="text-right">
+        <div className="font-display text-2xl font-bold leading-none"><CountUp to={value} /></div>
+        <div className="text-xs text-[var(--ink)]/60">{label}</div>
       </div>
-      <div className="text-xs text-muted-foreground mt-1">{label}</div>
     </div>
   )
 }

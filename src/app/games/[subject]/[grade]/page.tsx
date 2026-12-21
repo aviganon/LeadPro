@@ -54,7 +54,7 @@ export default async function Page({ params }: { params: Params }) {
       />
       <section className="rounded-3xl p-6 text-white shadow-lg sm:p-10" style={{ background: `linear-gradient(135deg, ${info.color}, #F59E0B)` }}>
         <p className="text-5xl" aria-hidden>{info.emoji}</p>
-        <h1 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold sm:text-4xl">
+        <h1 className="mt-3 font-display text-3xl font-bold sm:text-4xl">
           משחקי {info.name} לכיתה {gName}
         </h1>
         <p className="mt-3 max-w-2xl text-lg/relaxed text-white/90">{info.blurb(gName)}</p>
@@ -70,7 +70,7 @@ export default async function Page({ params }: { params: Params }) {
         <h2 className="mb-4 text-2xl font-bold">המשחקים בכיתה {gName}</h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.games.map((gm) => (
-            <li key={gm.title} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <li key={gm.title} className="paper-card p-4">
               <h3 className="font-bold">{gm.title}</h3>
               {gm.desc && <p className="mt-1 text-sm text-slate-600">{gm.desc}</p>}
             </li>
@@ -83,7 +83,7 @@ export default async function Page({ params }: { params: Params }) {
           <h2 className="mb-4 text-2xl font-bold">שאלות לדוגמה — {info.name} כיתה {gName}</h2>
           <SampleQuestions samples={data.samples} />
           <p className="mt-4">
-            <Link href={playHref} className="font-semibold text-violet-700 hover:underline">לכל {data.questionCount} השאלות והמשחקים ←</Link>
+            <Link href={playHref} className="font-semibold text-[var(--plum)] hover:underline">לכל {data.questionCount} השאלות והמשחקים ←</Link>
           </p>
         </section>
       )}

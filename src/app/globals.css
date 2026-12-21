@@ -3,70 +3,67 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* ===== "ארכיפלג הלמידה" — טוקנים (ראה docs/STYLE.md) ===== */
 :root {
-  /* Brand Colors — Playful Futuristic: Violet / Cyan / Pink */
-  --background: oklch(0.99 0.008 300);
-  --foreground: oklch(0.18 0.03 300);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.03 300);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.03 300);
+  /* צבעי העולם */
+  --sky: #8FD3FF;
+  --sea: #2EC4B6;
+  --sun: #FFC93C;
+  --coral: #FF6B6B;
+  --leaf: #6BCB77;
+  --plum: #6C4AB6;
+  --paper: #FFF6E5;
+  --ink: #1D2B53;
+  /* סטודיו (סטודנטים) */
+  --night: #0F1E36;
+  --blueprint: #1E4E8C;
+  --brass: #D4A24C;
+  --draft: #F3EAD8;
 
-  /* Primary - Vibrant Violet */
-  --primary: oklch(0.58 0.25 295);
-  --primary-foreground: oklch(0.99 0 0);
+  --background: #FFF8EC;
+  --foreground: var(--ink);
+  --card: #FFFDF8;
+  --card-foreground: var(--ink);
+  --popover: #FFFDF8;
+  --popover-foreground: var(--ink);
 
-  /* Secondary - Soft Cyan */
-  --secondary: oklch(0.95 0.04 210);
-  --secondary-foreground: oklch(0.38 0.13 230);
+  --primary: var(--plum);
+  --primary-foreground: #FFFFFF;
+  --secondary: #E4F4FF;
+  --secondary-foreground: #1E4E8C;
+  --muted: #F6EEDF;
+  --muted-foreground: #66698A;
+  --accent: var(--sea);
+  --accent-foreground: #FFFFFF;
+  --fun: var(--coral);
+  --fun-foreground: #FFFFFF;
+  --success: #3FA84F;
+  --success-foreground: #FFFFFF;
+  --warning: var(--sun);
+  --warning-foreground: #5A3D00;
+  --destructive: #E5484D;
+  --destructive-foreground: #FFFFFF;
 
-  /* Muted tones */
-  --muted: oklch(0.97 0.012 300);
-  --muted-foreground: oklch(0.5 0.03 300);
+  --border: #EADFC8;
+  --input: #F4ECDD;
+  --ring: var(--plum);
 
-  /* Accent - Electric Cyan */
-  --accent: oklch(0.72 0.16 200);
-  --accent-foreground: oklch(0.99 0 0);
+  --chart-1: var(--plum);
+  --chart-2: var(--sea);
+  --chart-3: var(--leaf);
+  --chart-4: var(--sun);
+  --chart-5: var(--coral);
 
-  /* Fun - Hot Pink (gamification highlights) */
-  --fun: oklch(0.68 0.24 350);
-  --fun-foreground: oklch(0.99 0 0);
-  
-  /* Success Green */
-  --success: oklch(0.65 0.18 145);
-  --success-foreground: oklch(0.99 0 0);
-  
-  /* Warning Orange */
-  --warning: oklch(0.75 0.15 65);
-  --warning-foreground: oklch(0.25 0.05 65);
-  
-  /* Destructive */
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  
-  /* Borders & inputs */
-  --border: oklch(0.92 0.01 250);
-  --input: oklch(0.96 0.01 250);
-  --ring: oklch(0.58 0.25 295);
+  --radius: 1.25rem;
 
-  /* Charts */
-  --chart-1: oklch(0.58 0.25 295);
-  --chart-2: oklch(0.65 0.18 180);
-  --chart-3: oklch(0.65 0.18 145);
-  --chart-4: oklch(0.75 0.15 65);
-  --chart-5: oklch(0.55 0.22 25);
-  
-  --radius: 1.1rem;
-  
-  /* Sidebar */
-  --sidebar: oklch(0.13 0.02 260);
-  --sidebar-foreground: oklch(0.95 0.01 250);
-  --sidebar-primary: oklch(0.55 0.22 260);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.22 0.03 260);
-  --sidebar-accent-foreground: oklch(0.95 0.01 250);
-  --sidebar-border: oklch(0.25 0.02 260);
-  --sidebar-ring: oklch(0.55 0.22 260);
+  --sidebar: var(--night);
+  --sidebar-foreground: var(--draft);
+  --sidebar-primary: var(--brass);
+  --sidebar-primary-foreground: var(--night);
+  --sidebar-accent: #1A2E50;
+  --sidebar-accent-foreground: var(--draft);
+  --sidebar-border: #2A3D60;
+  --sidebar-ring: var(--brass);
 }
 
 .dark {
@@ -111,7 +108,8 @@
 }
 
 @theme inline {
-  --font-sans: 'Geist', 'Geist Fallback', system-ui, sans-serif;
+  --font-sans: var(--font-body), 'Geist', system-ui, sans-serif;
+  --font-serif: var(--font-serif), Georgia, serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback', monospace;
   --font-display: var(--font-display), 'Geist', system-ui, sans-serif;
   --color-fun: var(--fun);
@@ -351,38 +349,19 @@
 
 /* Gradient backgrounds */
 .gradient-hero {
-  background: linear-gradient(
-    135deg,
-    oklch(0.58 0.25 295) 0%,
-    oklch(0.62 0.2 330) 45%,
-    oklch(0.72 0.16 200) 100%
-  );
+  background: linear-gradient(135deg, var(--plum) 0%, #8E5BD0 45%, var(--sea) 100%);
 }
 
 .gradient-hero-soft {
-  background: linear-gradient(
-    135deg,
-    oklch(0.97 0.02 260) 0%,
-    oklch(0.98 0.015 230) 50%,
-    oklch(0.97 0.02 180) 100%
-  );
+  background: linear-gradient(135deg, #FFF3DC 0%, #EAF6FF 55%, #E6FAF6 100%);
 }
 
 .gradient-card {
-  background: linear-gradient(
-    145deg,
-    oklch(1 0 0) 0%,
-    oklch(0.98 0.01 250) 100%
-  );
+  background: linear-gradient(160deg, #FFFFFF 0%, #FFF8EC 100%);
 }
 
 .gradient-text {
-  background: linear-gradient(
-    135deg,
-    oklch(0.58 0.25 295) 0%,
-    oklch(0.66 0.24 350) 50%,
-    oklch(0.72 0.16 200) 100%
-  );
+  background: linear-gradient(135deg, var(--plum) 0%, #C2459A 50%, #E8743B 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -390,10 +369,10 @@
 
 /* Glass morphism */
 .glass {
-  background: oklch(1 0 0 / 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid oklch(1 0 0 / 0.2);
+  background: color-mix(in oklch, #FFF8EC 78%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border-bottom: 1px solid color-mix(in oklch, var(--border) 80%, transparent);
 }
 
 .glass-dark {
@@ -532,10 +511,10 @@
 .bg-mesh {
   background-color: var(--background);
   background-image:
-    radial-gradient(at 12% 18%, oklch(0.58 0.25 295 / 0.18) 0px, transparent 45%),
-    radial-gradient(at 85% 12%, oklch(0.72 0.16 200 / 0.16) 0px, transparent 45%),
-    radial-gradient(at 78% 88%, oklch(0.66 0.24 350 / 0.16) 0px, transparent 45%),
-    radial-gradient(at 20% 85%, oklch(0.7 0.18 150 / 0.12) 0px, transparent 45%);
+    radial-gradient(ellipse 70% 50% at 85% 0%, color-mix(in oklch, var(--sky) 40%, transparent) 0, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 10% 100%, color-mix(in oklch, var(--sun) 22%, transparent) 0, transparent 70%),
+    url('/art/bg_paper.webp');
+  background-size: auto, auto, 512px;
 }
 
 .dark .bg-mesh {
@@ -579,3 +558,115 @@
   animation: confetti-fall 2.2s linear forwards;
 }
 
+
+/* =====================================================================
+   "ארכיפלג הלמידה" — גימור מערכתי (כפתורים, כרטיסים, עולם הסטודיו, תנועה)
+   ===================================================================== */
+
+@layer components {
+/* כפתור ממתק — עבה, עגול, עם "שפה" תחתונה שנלחצת פנימה */
+.btn-candy {
+  --lip: color-mix(in oklch, var(--btn, var(--primary)) 62%, black);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--btn, var(--primary)) 82%, white) 0%, var(--btn, var(--primary)) 55%);
+  color: var(--btn-fg, var(--primary-foreground));
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 4px 0 var(--lip), 0 8px 18px -6px color-mix(in oklch, var(--btn, var(--primary)) 55%, transparent);
+  font-weight: 700;
+  transition: transform .12s ease, box-shadow .12s ease, filter .2s ease;
+}
+.btn-candy:hover { filter: brightness(1.05) saturate(1.05); transform: translateY(-1px); }
+.btn-candy:active { transform: translateY(3px); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.25), 0 1px 0 var(--lip), 0 3px 8px -4px color-mix(in oklch, var(--btn, var(--primary)) 50%, transparent); }
+.btn-sun { --btn: var(--sun); --btn-fg: #4A3000; }
+.btn-sea { --btn: var(--sea); --btn-fg: #fff; }
+.btn-coral { --btn: var(--coral); --btn-fg: #fff; }
+.btn-leaf { --btn: var(--leaf); --btn-fg: #fff; }
+.btn-paper { --btn: #FFFDF8; --btn-fg: var(--ink); --lip: #E2D3B5; }
+
+/* כרטיס נייר — שמנת חמה, קצה מצויר וצל רך */
+.paper-card {
+  background: linear-gradient(170deg, #FFFFFF 0%, #FFF9EF 100%);
+  border: 2px solid #F0E4CC;
+  border-radius: 1.6rem;
+  box-shadow: 0 1px 0 #fff inset, 0 6px 0 -2px #EFE2C6, 0 14px 30px -18px rgb(29 43 83 / 0.35);
+}
+.paper-card-hover { transition: transform .25s cubic-bezier(.2,1.3,.4,1), box-shadow .25s ease; }
+.paper-card-hover:hover { transform: translateY(-4px) rotate(-0.4deg); box-shadow: 0 1px 0 #fff inset, 0 8px 0 -2px #EFE2C6, 0 22px 40px -18px rgb(29 43 83 / 0.45); }
+
+/* תגית/צ'יפ */
+.chip { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; padding: .3rem .8rem; font-weight: 600; font-size: .85rem; background: #fff; border: 2px solid #F0E4CC; }
+
+/* אייקוני ארט — יושבים על ה-UI עם צל */
+.art-drop { filter: drop-shadow(0 6px 8px rgb(29 43 83 / 0.22)); }
+
+/* ===== עולם הסטודיו (סטודנטים) — אותם רכיבים, חומרים אחרים ===== */
+.world-studio {
+  --background: var(--night);
+  --foreground: var(--draft);
+  --card: #15284A;
+  --card-foreground: var(--draft);
+  --popover: #15284A;
+  --popover-foreground: var(--draft);
+  --primary: var(--brass);
+  --primary-foreground: var(--night);
+  --secondary: #1B335C;
+  --secondary-foreground: var(--draft);
+  --muted: #1A2E50;
+  --muted-foreground: #A9B4C8;
+  --accent: #5FA8E8;
+  --border: #2C4470;
+  --input: #1A2E50;
+  --ring: var(--brass);
+  color: var(--foreground);
+  background-color: var(--night);
+}
+.world-studio .bg-mesh, .world-studio.bg-mesh {
+  background-color: var(--night);
+  background-image:
+    radial-gradient(ellipse 60% 50% at 80% 0%, rgb(212 162 76 / 0.16) 0, transparent 70%),
+    radial-gradient(ellipse 70% 60% at 0% 100%, rgb(30 78 140 / 0.5) 0, transparent 70%);
+  background-size: auto;
+}
+.world-studio .paper-card {
+  background: linear-gradient(170deg, rgb(26 46 80 / 0.92), rgb(17 33 60 / 0.92));
+  border: 1px solid rgb(212 162 76 / 0.28);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 0 0 1px rgb(0 0 0 / 0.4), 0 18px 40px -20px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(6px);
+}
+.world-studio .btn-candy:not(.btn-paper) {
+  --btn: var(--brass); --btn-fg: var(--night); --lip: #7A5A22;
+  background: linear-gradient(180deg, #F2D38E 0%, #D4A24C 48%, #B8862F 52%, #D9AC58 100%);
+}
+.world-studio .glass { background: rgb(15 30 54 / 0.75); border-bottom-color: rgb(212 162 76 / 0.2); }
+.world-studio .gradient-text {
+  background: linear-gradient(135deg, #F2D38E 0%, #D4A24C 60%, #F3EAD8 100%);
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.world-studio .font-display { font-family: var(--font-serif), Georgia, serif; }
+
+}
+
+/* ===== תנועה ===== */
+@keyframes rise { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+.rise { animation: rise .55s cubic-bezier(.2,1.2,.4,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+@keyframes breathe { 0%,100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-4px) scale(1.015); } }
+.owl-idle { animation: breathe 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+
+@keyframes hop { 0% { transform: translateY(0) } 30% { transform: translateY(-18px) rotate(-4deg) } 55% { transform: translateY(0) } 70% { transform: translateY(-6px) rotate(2deg) } 100% { transform: none } }
+.owl-hop { animation: hop .8s cubic-bezier(.3,1.4,.5,1); transform-origin: 50% 100%; }
+
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-60px); } }
+.cloud-drift { animation: drift 14s ease-in-out infinite alternate; }
+
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1.5deg); } }
+.bob { animation: bob 4.5s ease-in-out infinite; }
+
+@keyframes shine-sweep { 0% { transform: translateX(120%) skewX(-20deg); } 60%,100% { transform: translateX(-220%) skewX(-20deg); } }
+.shine { position: relative; overflow: hidden; }
+.shine::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); animation: shine-sweep 3.8s ease-in-out infinite; pointer-events: none; }
+
+@keyframes path-draw { from { stroke-dashoffset: var(--len, 1200); } to { stroke-dashoffset: 0; } }
+.path-draw { stroke-dasharray: var(--len, 1200); animation: path-draw 2.4s ease-out .3s both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .rise, .owl-idle, .owl-hop, .cloud-drift, .bob, .shine::after, .path-draw { animation: none !important; }
+}

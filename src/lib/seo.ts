@@ -81,22 +81,8 @@ export function landingFor(subject: SeoSubject, grade: number): LandingData {
   return { games, questionCount: qs.length, samples }
 }
 
-// ===== קורסים (הנדסאים / מה״ט) =====
-// הקישור לאפליקציה הוא ה-slug של הקורס ב-Firestore (נוצר בניהול).
-export const SEO_COURSES: Record<string, { slug: string; name: string; short: string; intro: string }> = {
-  '6966': {
-    slug: 'crs-4o0qj5k21ujrqsljiyet-6966',
-    name: 'בטיחות בבנייה',
-    short: 'בטיחות',
-    intro: 'תרגול למבחן מה״ט בבטיחות בבנייה (קורס 6966) להנדסאי בניין: שאלות ממבחנים אמיתיים של מה״ט, מצב מבחן עם ציון, כרטיסיות לשינון וסיכומים לפי נושא — פיגומים, עבודה בגובה, חפירות, עגורנים, טפסות, חשמל וניהול בטיחות.',
-  },
-  '6902': {
-    slug: 'crs-4o0qj5k21ujrqsljiyet-6902',
-    name: 'לימודי מבנים (סטטיקה)',
-    short: 'סטטיקה',
-    intro: 'תרגול בלימודי מבנים וסטטיקה (קורס 6902) להנדסאי בניין: תרגילי חישוב מהקל לקשה עם פתרון מודרך שלב-אחר-שלב — מרכז כובד, מומנט אינרציה, כפיפה, כוח צירי, קריסה, מסבכים ותכן.',
-  },
-}
+import { SEO_COURSES } from './courses'
+export { SEO_COURSES }
 
 export function courseData(code: string) {
   const meta = SEO_COURSES[code]

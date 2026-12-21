@@ -1,6 +1,7 @@
 'use client'
 
-import { Star, Flame, Sparkles, RotateCcw, Share2 } from 'lucide-react'
+import { RotateCcw, Share2 } from 'lucide-react'
+import { Art } from '@/components/Art'
 import { useLocale } from '@/context/LocaleContext'
 import { Button } from '@/components/ui/button'
 import type { GameSession } from '@/hooks/useGameSession'
@@ -17,39 +18,39 @@ export function praise(): string { return PRAISE[Math.floor(Math.random() * PRAI
 /** כותרת ניקוד גדולה וידידותית לילדים: ניקוד המשחק, רצף, וארנק הכוכבים המצטבר. */
 export function KidHeader({ session, wallet }: { session: GameSession; wallet: number }) {
   return (
-    <div className="flex items-center justify-center gap-2.5 mb-4 flex-wrap" dir="rtl">
-      <div className="flex items-center gap-2 px-5 py-2.5 rounded-3xl bg-primary/10 text-primary">
-        <Star className="w-7 h-7 fill-current" />
-        <span className="text-3xl font-extrabold font-display tabular-nums">{session.score}</span>
+    <div className="mb-4 flex flex-wrap items-center justify-center gap-2.5" dir="rtl">
+      <div className="flex items-center gap-2 rounded-3xl bg-card px-4 py-2 shadow-[0_4px_0_var(--border)]">
+        <Art name="reward_star" fallback="⭐" size={40} />
+        <span key={session.score} className="animate-pop font-display text-4xl font-bold tabular-nums text-[var(--plum)]">{session.score}</span>
       </div>
       {session.streak > 1 && (
-        <div className="flex items-center gap-1.5 px-4 py-2.5 rounded-3xl bg-fun/10 text-fun animate-pop">
-          <Flame className="w-6 h-6 fill-current" />
-          <span className="text-2xl font-bold tabular-nums">{session.streak}</span>
+        <div className="animate-pop flex items-center gap-1.5 rounded-3xl bg-card px-4 py-2 shadow-[0_4px_0_var(--border)]">
+          <Art name="reward_flame" fallback="🔥" size={34} />
+          <span className="font-display text-2xl font-bold tabular-nums text-[var(--coral)]">{session.streak}</span>
         </div>
       )}
-      <div className="flex items-center gap-1.5 px-4 py-2.5 rounded-3xl bg-amber-400/15 text-amber-500" title="כל הכוכבים שצברת">
-        <Sparkles className="w-6 h-6" />
-        <span className="text-xl font-bold tabular-nums">{wallet + session.score}</span>
+      <div className="flex items-center gap-1.5 rounded-3xl bg-card px-4 py-2 shadow-[0_4px_0_var(--border)]" title="כל הכוכבים שצברת">
+        <Art name="reward_chest" fallback="🎁" size={34} />
+        <span className="font-display text-xl font-bold tabular-nums">{wallet + session.score}</span>
       </div>
-      <VoiceToggle className="!p-2.5 !rounded-3xl" />
+      <VoiceToggle className="!rounded-3xl !p-2.5" />
     </div>
   )
 }
 
-/** נקודות התקדמות: מה כבר ענינו ומה נשאר. */
+/** אבני שביל: מה כבר ענינו ומה נשאר. */
 export function ProgressDots({ total, current }: { total: number; current: number }) {
   return (
-    <div className="flex items-center justify-center gap-1.5 flex-wrap mb-5" dir="ltr">
+    <div className="mb-5 flex flex-wrap items-center justify-center gap-1.5" dir="rtl">
       {Array.from({ length: total }).map((_, i) => (
         <span
           key={i}
           className={`rounded-full transition-all duration-300 ${
-            i < current ? 'bg-success w-3 h-3' : i === current ? 'bg-primary w-4 h-4 ring-4 ring-primary/20' : 'bg-muted w-3 h-3'
+            i < current ? 'h-3.5 w-3.5 bg-[var(--leaf)] shadow-[0_2px_0_#3E9A4B]' : i === current ? 'h-5 w-5 bg-[var(--sun)] shadow-[0_2px_0_#C99A1B] ring-4 ring-[var(--sun)]/30' : 'h-3.5 w-3.5 bg-[#E8DCC4]'
           }`}
         />
       ))}
-      <span className="text-sm text-muted-foreground mr-1.5">נשארו {Math.max(0, total - current)}</span>
+      <span className="mr-1.5 text-sm font-semibold text-muted-foreground">נשארו {Math.max(0, total - current)}</span>
     </div>
   )
 }
@@ -58,23 +59,27 @@ export function ProgressDots({ total, current }: { total: number; current: numbe
 export function DoneScreen({ message, score, correct, total, wallet, onRestart }: { message: string; score: number; correct: number; total: number; wallet: number; onRestart: () => void }) {
   const { t } = useLocale()
   return (
-    <div className="text-center py-8 animate-pop max-w-md mx-auto">
-      <div className="text-7xl mb-3">🎉</div>
-      <h3 className="text-3xl font-extrabold font-display mb-1 text-primary" dir="rtl">{message}</h3>
-      <p className="text-muted-foreground mb-4" dir="rtl">{correct}/{total} תשובות נכונות</p>
-      <div className="flex items-center justify-center gap-3 mb-2" dir="rtl">
-        <div className="flex items-center gap-2 px-5 py-3 rounded-3xl bg-primary/10 text-primary">
-          <Star className="w-7 h-7 fill-current" />
-          <span className="text-3xl font-extrabold font-display">+{score}</span>
+    <div className="animate-pop mx-auto max-w-md py-6 text-center">
+      <div className="relative mx-auto mb-2 w-44">
+        <div className="owl-hop"><Art name="owl_trophy" fallback="🎉" className="h-auto w-full" /></div>
+        <Art name="reward_star" fallback="⭐" className="bob absolute -right-6 top-2 h-12 w-12" />
+        <Art name="reward_star" fallback="⭐" className="bob absolute -left-4 top-10 h-9 w-9" />
+      </div>
+      <h3 className="mb-1 font-display text-4xl font-bold text-[var(--plum)]" dir="rtl">{message}</h3>
+      <p className="mb-4 font-semibold text-muted-foreground" dir="rtl">{correct}/{total} תשובות נכונות</p>
+      <div className="mb-3 flex items-center justify-center gap-3" dir="rtl">
+        <div className="shine flex items-center gap-2 rounded-3xl bg-[var(--sun)] px-6 py-3 shadow-[0_5px_0_#C99A1B]">
+          <Art name="reward_star" fallback="⭐" size={40} />
+          <span className="font-display text-4xl font-bold text-[#4A3000]">+{score}</span>
         </div>
       </div>
-      <div className="flex items-center justify-center gap-2 text-amber-500 font-bold text-lg mb-6 animate-pop" dir="rtl">
-        <Sparkles className="w-6 h-6" />
+      <div className="mb-6 flex items-center justify-center gap-2 text-lg font-bold text-[var(--ink)]" dir="rtl">
+        <Art name="reward_chest" fallback="🎁" size={36} />
         <span>עכשיו יש לך {wallet} כוכבים!</span>
       </div>
       <div className="flex items-center justify-center gap-3 flex-wrap">
         <Button onClick={onRestart} size="lg" className="rounded-2xl text-lg"><RotateCcw className="w-5 h-5 ml-2" />{t('game.again')}</Button>
-        <Button onClick={() => void shareScore(wallet)} size="lg" variant="outline" className="rounded-2xl text-lg border-success/40 text-success hover:bg-success/10">
+        <Button onClick={() => void shareScore(wallet)} size="lg" className="btn-leaf rounded-2xl text-lg">
           <Share2 className="w-5 h-5 ml-2" />שתפו בוואטסאפ
         </Button>
       </div>

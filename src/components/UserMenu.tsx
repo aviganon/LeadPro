@@ -24,8 +24,8 @@ export function UserMenu() {
   if (!user) {
     // כפתור אחד מאוחד — הרשמה/התחברות (דף האימות כולל את שני המצבים)
     return (
-      <Button size="sm" asChild className="rounded-2xl animate-glow bg-gradient-to-l from-primary to-fun text-white font-bold shadow-lg gap-1.5">
-        <Link href="/auth">✨ {t('nav.signupLogin')}</Link>
+      <Button size="sm" asChild className="gap-1.5 rounded-xl">
+        <Link href="/auth"><span className="hidden sm:inline">✨ {t('nav.signupLogin')}</span><span className="sm:hidden">כניסה</span></Link>
       </Button>
     )
   }

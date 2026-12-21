@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { Geist, Geist_Mono, Fredoka } from 'next/font/google'
+import { Geist, Geist_Mono, Fredoka, Rubik, Frank_Ruhl_Libre } from 'next/font/google'
 import './globals.css'
 import { Toaster } from 'sonner'
 import { AuthProvider } from '@/context/AuthContext'
@@ -23,6 +23,17 @@ const geistMono = Geist_Mono({
 const fredoka = Fredoka({
   subsets: ['latin', 'hebrew'],
   variable: '--font-display',
+})
+
+// גוף טקסט — Rubik (עברית ברורה ועגולה); כותרות סטודיו — Frank Ruhl Libre
+const rubik = Rubik({
+  subsets: ['latin', 'hebrew'],
+  variable: '--font-body',
+})
+const frank = Frank_Ruhl_Libre({
+  subsets: ['latin', 'hebrew'],
+  weight: ['500', '700', '900'],
+  variable: '--font-serif',
 })
 
 const SITE_URL = 'https://apexleads.vip'
@@ -62,7 +73,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#7C3AED' },
+    { media: '(prefers-color-scheme: light)', color: '#6C4AB6' },
     { media: '(prefers-color-scheme: dark)', color: '#1a1a2e' },
   ],
   width: 'device-width',
@@ -78,7 +89,7 @@ export default function RootLayout({
     <html
       lang="he"
       dir="rtl"
-      className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable}`}
+      className={`${geistSans.variable} ${geistMono.variable} ${fredoka.variable} ${rubik.variable} ${frank.variable}`}
     >
       <body className="font-sans antialiased bg-background">
         <LocaleProvider>

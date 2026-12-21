@@ -12,6 +12,7 @@ import { burstConfetti } from '@/lib/confetti'
 import { praiseAloud, cheerAloud } from '@/lib/speech'
 import { submitScore } from '@/lib/leaderboard'
 import { getSavedName, saveName } from '@/lib/device'
+import { Art } from '@/components/Art'
 import { shareScore } from '@/lib/share'
 import type { Question } from '@/types'
 
@@ -108,8 +109,8 @@ export function Quiz({
   if (done) {
     return (
       <div className="text-center py-8 animate-pop max-w-md mx-auto">
-        <div className="text-6xl mb-4">🏆</div>
-        <h3 className="text-2xl font-bold font-display mb-2">{t('game.youGot')} {session.score} {t('game.points')}!</h3>
+        <div className="owl-hop mx-auto mb-2 w-36"><Art name="owl_trophy" fallback="🏆" className="h-auto w-full" /></div>
+        <h3 className="text-3xl font-bold font-display mb-2 text-primary">{t('game.youGot')} {session.score} {t('game.points')}!</h3>
         <p className="text-muted-foreground mb-6">{session.correct}/{deck.length} ✓</p>
 
         {leaderboardScope && (
@@ -118,7 +119,7 @@ export function Quiz({
               <Trophy className="w-5 h-5" /> {t('lb.joined')}
             </div>
           ) : (
-            <div className="mb-6 gradient-card rounded-2xl border border-border p-4 text-right">
+            <div className="mb-6 paper-card p-4 text-right">
               <div className="font-medium mb-2 flex items-center gap-1.5"><Trophy className="w-4 h-4 text-fun" />{t('lb.join')}</div>
               <div className="flex gap-2">
                 <Input
@@ -141,7 +142,7 @@ export function Quiz({
           <Button onClick={restart} variant={leaderboardScope && !saved ? 'outline' : 'default'} className="rounded-2xl">
             <RotateCcw className="w-4 h-4 ml-2" />{t('game.again')}
           </Button>
-          <Button onClick={() => void shareScore(session.score)} variant="outline" className="rounded-2xl border-success/40 text-success hover:bg-success/10">
+          <Button onClick={() => void shareScore(session.score)} className="btn-leaf rounded-2xl">
             <Share2 className="w-4 h-4 ml-2" />שתפו
           </Button>
         </div>
@@ -154,7 +155,8 @@ export function Quiz({
       <Scoreboard session={session} />
 
       <div className="mb-2 text-sm text-muted-foreground text-center">{idx + 1} / {deck.length}</div>
-      <div className="gradient-card rounded-3xl p-8 border border-border mb-3">
+      <div className="paper-card relative mb-3 p-8 pt-10">
+        <span className="absolute -top-7 right-4 w-16"><Art name={revealed ? (isCorrectAnswer(q, selected ?? typed) ? 'owl_cheer' : 'owl_oops') : 'owl_think'} fallback="🦉" className={`h-auto w-full ${revealed ? 'owl-hop' : 'owl-idle'}`} /></span>
         <p className="text-xl md:text-2xl font-semibold text-center font-display" dir="auto">{q.prompt}</p>
       </div>
       <div className="flex justify-end mb-4">
@@ -166,15 +168,15 @@ export function Quiz({
           {options.map((opt, i) => {
             const isAns = isCorrectAnswer(q, opt)
             const isSel = selected === opt
-            let cls = 'bg-card border-border hover:border-primary/40'
-            if (revealed && isAns) cls = 'bg-success/15 border-success text-success'
+            let cls = 'bg-card border-border shadow-[0_4px_0_var(--border)] hover:-translate-y-0.5 hover:border-primary/50'
+            if (revealed && isAns) cls = 'bg-[#E3F7E6] border-[var(--leaf)] text-[#2E7D3A] shadow-[0_4px_0_var(--leaf)] animate-pop'
             else if (revealed && isSel && !isAns) cls = 'bg-destructive/15 border-destructive text-destructive animate-shake'
             return (
               <button
                 key={i}
                 onClick={() => submit(opt)}
                 disabled={revealed}
-                className={`p-4 rounded-2xl border-2 font-medium transition-all flex items-center justify-between ${cls}`}
+                className={`p-4 rounded-2xl border-2 text-lg font-semibold transition-all flex items-center justify-between active:translate-y-[2px] ${cls}`}
                 dir="auto"
               >
                 <span>{opt}</span>
