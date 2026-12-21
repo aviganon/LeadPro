@@ -89,6 +89,7 @@ export const SUBJECT_ART: Record<string, { icon: ArtName; island: ArtName; emoji
   hebrew: { icon: 'ico_subj_hebrew', island: 'island_hebrew', emoji: '📖' },
   english: { icon: 'ico_subj_english', island: 'island_english', emoji: '⛵' },
   science: { icon: 'ico_subj_science', island: 'island_science', emoji: '🔬' },
+  'math-middle': { icon: 'ico_subj_math', island: 'island_middle', emoji: '📐' },
 }
 
 export const LEVEL_ART: Record<string, { art: ArtName; emoji: string }> = {

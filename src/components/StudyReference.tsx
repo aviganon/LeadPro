@@ -1,5 +1,6 @@
 'use client'
 
+import { MiniMarkdown } from '@/components/MiniMarkdown'
 import { BookOpen } from 'lucide-react'
 import { useLocale } from '@/context/LocaleContext'
 import {
@@ -25,8 +26,8 @@ export function StudyReference({ materials }: { materials: Material[] }) {
           <AccordionItem key={m.id} value={m.id} className="border-border">
             <AccordionTrigger className="text-right hover:no-underline font-medium">{m.title}</AccordionTrigger>
             <AccordionContent>
-              <div className="whitespace-pre-wrap leading-relaxed text-foreground/90 pt-1" dir="auto">
-                {m.bodyMarkdown}
+              <div className="text-foreground/90 pt-1" dir="auto">
+                <MiniMarkdown text={m.bodyMarkdown} />
               </div>
             </AccordionContent>
           </AccordionItem>

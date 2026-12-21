@@ -6,6 +6,7 @@ import { READING_CATEGORIES, READING_SENTENCES, RHYME_GROUPS, SYLLABLE_WORDS } f
 import { ENGLISH_VOCAB, ENGLISH_GRAMMAR } from './content/englishBank'
 import { SCIENCE_BANK, SCIENCE_CARDS } from './content/scienceBank'
 import { HEBREW_BANK, HEBREW_CARDS } from './content/hebrewBank'
+import { middleMathQuestions, MIDDLE_MATH_CARDS, MIDDLE_MATH_SUMMARY } from './content/middleMath'
 
 export interface SeedDoc {
   collection: 'subjects' | 'topics' | 'questions' | 'games' | 'materials' | 'institutions' | 'departments'
@@ -411,6 +412,30 @@ export function buildSeedDocs(): SeedDoc[] {
         data: { subjectId: s.id, level: 'elementary', grade, lang: 'he', order: 1, title: `${s.nameHe} — כיתה ${['', 'א', 'ב', 'ג', 'ד', 'ה', 'ו'][grade]}`, bodyMarkdown: tips[s.id] ?? '' },
       })
     }
+  }
+
+  // ============ חטיבת ביניים — מתמטיקה ז'–ט' ============
+  docs.push({
+    collection: 'subjects', id: 'math-middle',
+    data: { slug: 'math-middle', level: 'middle_high', nameHe: 'מתמטיקה', nameEn: 'Math', icon: 'Calculator', color: '#7C3AED', gradeFrom: 7, gradeTo: 9, order: 1 },
+  })
+  for (const grade of [7, 8, 9]) {
+    const L = 'middle_high'
+    middleMathQuestions(grade).forEach((q, i) => {
+      docs.push({
+        collection: 'questions', id: `math-middle-g${grade}-q${i}`,
+        data: { subjectId: 'math-middle', level: L, grade, lang: 'he', type: 'mc', topic: q.topic,
+          prompt: q.prompt, options: q.options, answer: q.answer, explanation: q.explanation, difficulty: q.difficulty },
+      })
+    })
+    const cards = MIDDLE_MATH_CARDS[grade]
+    docs.push({ collection: 'games', id: `math-middle-g${grade}-quiz`, data: { subjectId: 'math-middle', type: 'quiz', level: L, grade, titleHe: 'חידון', titleEn: 'Quiz', config: {} } })
+    docs.push({ collection: 'games', id: `math-middle-g${grade}-flashcards`, data: { subjectId: 'math-middle', type: 'flashcards', level: L, grade, titleHe: 'כרטיסיות נוסחאות', titleEn: 'Formula Cards', config: { cards } } })
+    docs.push({ collection: 'games', id: `math-middle-g${grade}-memory`, data: { subjectId: 'math-middle', type: 'memory', level: L, grade, titleHe: 'זיכרון נוסחאות', titleEn: 'Formula Memory', config: { pairs: shuffle(cards).slice(0, 8).map((c) => ({ a: c.front, b: c.back })) } } })
+    docs.push({
+      collection: 'materials', id: `math-middle-g${grade}-summary`,
+      data: { subjectId: 'math-middle', level: L, grade, lang: 'he', order: 1, title: `סיכום נושאים — כיתה ${['', '', '', '', '', '', '', 'ז׳', 'ח׳', 'ט׳'][grade]}`, bodyMarkdown: MIDDLE_MATH_SUMMARY[grade] },
+    })
   }
 
   return docs
