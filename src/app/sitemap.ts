@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date()
   return [
     { url: SITE_URL, lastModified: now, changeFrequency: 'weekly', priority: 1 },
+    { url: `${SITE_URL}/parents`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
     { url: `${SITE_URL}/games`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
     ...Object.keys(SEO_COURSES).map((code) => ({
       url: `${SITE_URL}/courses/${code}`,

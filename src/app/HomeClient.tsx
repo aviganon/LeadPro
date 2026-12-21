@@ -86,6 +86,7 @@ function Navbar() {
           </span>
         </Link>
         <div className="hidden md:flex items-center gap-1 text-sm font-semibold">
+          <Link href="/parents" className="rounded-xl px-3 py-2 hover:bg-secondary">להורים</Link>
           <Link href="/games" className="rounded-xl px-3 py-2 hover:bg-secondary">משחקים</Link>
           <Link href="/courses/6966" className="rounded-xl px-3 py-2 hover:bg-secondary">מבחני מה״ט</Link>
           <a href="#islands" className="rounded-xl px-3 py-2 hover:bg-secondary">האיים</a>
@@ -337,6 +338,7 @@ export default function HomePage() {
 
       <footer className="border-t-2 border-[var(--border)] px-5 py-10 text-center text-sm text-[var(--ink)]/65">
         <nav aria-label="משחקי לימוד" className="mb-4 flex flex-wrap justify-center gap-x-5 gap-y-2 font-medium">
+          <Link href="/parents" className="hover:text-[var(--plum)]">משחקי קריאה לכיתה א׳–ג׳</Link>
           <Link href="/games" className="hover:text-[var(--plum)]">כל משחקי הלימוד</Link>
           <Link href="/games/math/grade-1" className="hover:text-[var(--plum)]">חשבון לכיתה א׳</Link>
           <Link href="/games/hebrew/grade-1" className="hover:text-[var(--plum)]">קריאה עם ניקוד לכיתה א׳</Link>

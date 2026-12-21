@@ -6,12 +6,17 @@ import { Memory, type MemoryPair } from './Memory'
 import { ReadingGame, type ReadingMode } from './ReadingGame'
 import { SentenceGame, OrderSentence, type SentenceMode } from './SentenceGame'
 import { RhymeGame, SyllableGame } from './RhymeSyllableGame'
+import { StoryGame } from './StoryGame'
+import type { Story } from '@/lib/content/stories'
 import type { ReadCategory, ReadSentence, RhymeWord, SyllableWord } from '@/lib/readingContent'
 import type { Game, Question } from '@/types'
 import { addStars, addQuizResult, recordPlayDay } from '@/lib/localProgress'
 import { incrementUserStars } from '@/lib/db'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
+import { useState } from 'react'
+import { CertificateDialog, crossedMilestone } from '@/components/Certificate'
+import { getStars } from '@/lib/localProgress'
 
 /**
  * מציג משחק לפי הסוג שלו. תצורת המשחק נשמרת ב-game.config:
@@ -19,14 +24,30 @@ import { toast } from 'sonner'
  * - flashcards: { cards: { front, back }[] }
  * - memory: { pairs: { a, b }[] }
  */
-export function GamePlayer({ game, questionBank }: { game: Game; questionBank: Question[] }) {
+export function GamePlayer(props: { game: Game; questionBank: Question[] }) {
+  const { user } = useAuth()
+  const [cert, setCert] = useState<number | null>(null)
+  return (
+    <>
+      <GamePlayerInner {...props} onMilestone={setCert} />
+      {cert !== null && (
+        <CertificateDialog open onOpenChange={(v) => { if (!v) setCert(null) }} milestone={cert} defaultName={user?.name?.split(' ')[0]} />
+      )}
+    </>
+  )
+}
+
+function GamePlayerInner({ game, questionBank, onMilestone }: { game: Game; questionBank: Question[]; onMilestone: (m: number) => void }) {
   const config = game.config ?? {}
   const { user } = useAuth()
 
   // סיום משחק → צובר נקודות לארנק הכוכבים המתמשך + מעדכן התקדמות במקצוע.
   // אם המשתמש מחובר — מסנכרן את הכוכבים גם לחשבון ב-Firestore (נשמר בין מכשירים).
   const finish = (correct: number, total: number, score: number) => {
-    addStars(score)
+    const before = getStars()
+    const after = addStars(score)
+    const m = crossedMilestone(before, after)
+    if (m) window.setTimeout(() => onMilestone(m), 1600) // אחרי מסך הסיום — תעודה!
     if (game.subjectId) addQuizResult(game.subjectId, correct, total, score)
     if (user && score > 0) void incrementUserStars(user.id, score, 1).catch(() => { /* offline — נשמר מקומית */ })
     // רצף ימים — חוגגים בפעם הראשונה בכל יום
@@ -62,6 +83,10 @@ export function GamePlayer({ game, questionBank }: { game: Game; questionBank: Q
       const raw = (config.groups as (RhymeWord[] | { words: RhymeWord[] })[] | undefined) ?? []
       const groups = raw.map((g) => (Array.isArray(g) ? g : g.words))
       return <RhymeGame groups={groups} onComplete={finish} />
+    }
+    if (mode === 'story') {
+      const stories = (config.stories as Story[] | undefined) ?? []
+      return <StoryGame stories={stories} onComplete={finish} />
     }
     if (mode === 'syllable') {
       const sylWords = (config.words as SyllableWord[] | undefined) ?? []

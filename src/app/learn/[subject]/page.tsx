@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { ArrowRight, ArrowLeft, Loader2, Gamepad2, FileQuestion, BookOpen, Sparkles, Trophy, Target, ClipboardCheck, Calculator } from 'lucide-react'
 import { useLocale, pickLang } from '@/context/LocaleContext'
 import { LoadFailed } from '@/components/LoadFailed'
+import { CertificateDialog, reachedMilestone } from '@/components/Certificate'
 import { SiteHeader, OwlGuide } from '@/components/SiteHeader'
 import { Art, GAME_ART, SUBJECT_ART } from '@/components/Art'
 import { Button } from '@/components/ui/button'
@@ -66,6 +67,7 @@ export default function SubjectHub() {
   const [stars, setStars] = useState(0)
   const [streak, setStreak] = useState(0)
   const [showTutor, setShowTutor] = useState(false)
+  const [showCert, setShowCert] = useState(false)
   useEffect(() => { setStars(getStars()); setStreak(getStreak().streak) }, [activeGame, loading])
 
   useEffect(() => {
@@ -212,8 +214,20 @@ export default function SubjectHub() {
                         </div>
                       </div>
                     )}
+                    {reachedMilestone(stars) !== null && (
+                      <button onClick={() => setShowCert(true)} className="animate-pop flex items-center gap-2 rounded-3xl bg-white/90 px-4 py-2.5 shadow-[0_4px_0_var(--border)] backdrop-blur-sm transition-transform hover:-translate-y-0.5">
+                        <Art name="reward_medal" fallback="🏅" size={40} />
+                        <div className="text-start leading-none">
+                          <div className="font-display text-base font-bold text-[var(--plum)]">התעודה שלי</div>
+                          <div className="mt-1 text-xs font-semibold text-[var(--ink)]/70">{reachedMilestone(stars)} כוכבים</div>
+                        </div>
+                      </button>
+                    )}
                   </div>
                 </SubjectBanner>
+                {showCert && reachedMilestone(stars) !== null && (
+                  <CertificateDialog open onOpenChange={setShowCert} milestone={reachedMilestone(stars) as number} />
+                )}
 
                 {activeGame ? (
                   <div>

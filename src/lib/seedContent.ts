@@ -6,6 +6,7 @@ import { READING_CATEGORIES, READING_SENTENCES, RHYME_GROUPS, SYLLABLE_WORDS } f
 import { ENGLISH_VOCAB, ENGLISH_GRAMMAR } from './content/englishBank'
 import { SCIENCE_BANK, SCIENCE_CARDS } from './content/scienceBank'
 import { HEBREW_BANK, HEBREW_CARDS } from './content/hebrewBank'
+import { STORIES } from './content/stories'
 import { middleMathQuestions, MIDDLE_MATH_CARDS, MIDDLE_MATH_SUMMARY } from './content/middleMath'
 
 export interface SeedDoc {
@@ -376,6 +377,11 @@ export function buildSeedDocs(): SeedDoc[] {
         const memTitle = grade <= 3 ? 'זיכרון הפכים' : grade === 4 ? 'זיכרון מילים נרדפות' : 'זיכרון מילים ופירושים'
         docs.push({ collection: 'games', id: `hebrew-g${grade}-flashcards`, data: { subjectId: 'hebrew', type: 'flashcards', level: 'elementary', grade, titleHe: 'כרטיסיות מילים', titleEn: 'Word Flashcards', config: { cards } } })
         docs.push({ collection: 'games', id: `hebrew-g${grade}-memory`, data: { subjectId: 'hebrew', type: 'memory', level: 'elementary', grade, titleHe: memTitle, titleEn: 'Word Memory', config: { pairs: shuffle(cards).slice(0, 8).map((c) => ({ a: c.front, b: c.back })) } } })
+      }
+      // סיפור עם תמונות — כיתה א' (סיפורים קלים) וכיתה ב' (כולם)
+      if (s.id === 'hebrew' && grade <= 2) {
+        const stories = grade === 1 ? STORIES.filter((x) => x.level === 1) : STORIES
+        docs.push({ collection: 'games', id: `hebrew-g${grade}-read-story`, data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'סיפור עם תמונות', titleEn: 'Picture Stories', config: { mode: 'story', stories } } })
       }
       // עברית כיתה ב' — גם הם קוראים מתחילים: משחקי המשפטים המנוקדים
       if (s.id === 'hebrew' && grade === 2) {

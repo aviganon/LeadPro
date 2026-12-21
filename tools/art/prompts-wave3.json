@@ -1,0 +1,4 @@
+[
+  {"spec": "ico_game_story=1:1@1K", "isolated": true, "prompt": "Game icon: an open picture book standing slightly upright, its pages show a tiny painted scene (a small red balloon over green hills and a yellow sun), a few colorful stars and sparkles popping out of the pages, sun-yellow and coral book cover. Chunky, soft, readable at small size, no text, no letters."},
+  {"spec": "cert_frame=4:3@1K", "isolated": false, "prompt": "A festive certificate background for children, landscape: cream paper card with a soft rounded border of turquoise sea waves at the bottom, tiny green islands, golden stars and confetti around the edges, a sun-yellow ribbon banner shape across the top center left EMPTY (no writing), a gold medal seal in the lower left corner. The large central area is plain empty cream paper for text. Warm cheerful painted storybook style, no text, no letters, no numbers."}
+]
