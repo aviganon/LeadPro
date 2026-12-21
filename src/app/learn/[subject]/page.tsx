@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { ArrowRight, ArrowLeft, Loader2, Gamepad2, FileQuestion, BookOpen, Sparkles, Trophy, Target, ClipboardCheck, Calculator } from 'lucide-react'
 import { useLocale, pickLang } from '@/context/LocaleContext'
+import { LoadFailed } from '@/components/LoadFailed'
 import { SiteHeader, OwlGuide } from '@/components/SiteHeader'
 import { Art, GAME_ART, SUBJECT_ART } from '@/components/Art'
 import { Button } from '@/components/ui/button'
@@ -46,6 +47,8 @@ export default function SubjectHub() {
   const [questions, setQuestions] = useState<Question[]>([])
   const [materials, setMaterials] = useState<Material[]>([])
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
   const [activeGame, setActiveGame] = useState<Game | null>(null)
 
   // AI-generated questions (when bank empty)
@@ -67,7 +70,7 @@ export default function SubjectHub() {
 
   useEffect(() => {
     let active = true
-    setLoading(true)
+    setLoading(true); setLoadError(false)
     getSubjectBySlug(params.subject)
       .then(async (subj) => {
         if (!active) return
@@ -82,10 +85,10 @@ export default function SubjectHub() {
         if (!active) return
         setGames(g); setQuestions(q); setMaterials(m)
       })
-      .catch(() => {})
+      .catch(() => { if (active) setLoadError(true) })
       .finally(() => { if (active) setLoading(false) })
     return () => { active = false }
-  }, [params.subject, grade])
+  }, [params.subject, grade, reloadKey])
 
   const subjName = subject ? pickLang(locale, subject.nameHe, subject.nameEn) : ''
   // כיתות צעירות (א'–ב') מקבלות תצוגה ידידותית ומשחקית במקום הטאבים והמבחן
@@ -177,6 +180,8 @@ export default function SubjectHub() {
           <div className="py-20 text-center text-muted-foreground">
             <Loader2 className="w-6 h-6 animate-spin mx-auto mb-2" />{t('common.loading')}
           </div>
+        ) : loadError ? (
+          <LoadFailed onRetry={() => setReloadKey((k) => k + 1)} />
         ) : !subject ? (
           <div className="py-20 text-center text-muted-foreground">{t('learn.noSubjects')}</div>
         ) : (

@@ -1,12 +1,35 @@
 import {
-  collection, doc, getDoc, getDocs, setDoc, updateDoc,
+  collection, doc, setDoc, updateDoc,
   query, where, orderBy, serverTimestamp, increment,
+  getDoc as fsGetDoc, getDocs as fsGetDocs, getDocFromServer, getDocsFromServer,
+  type Query, type DocumentReference, type QuerySnapshot, type DocumentSnapshot,
 } from 'firebase/firestore'
 import { db } from './firebase'
 import type {
   User, Subject, Topic, Question, Game, Material, Progress, Level,
   Institution, Department, ExamResult,
 } from '@/types'
+
+// ========== קריאות עמידות ==========
+// לפעמים חיבור ה-Firestore בדפדפן "נתקע" (רשת סלולרית, מעבר בין דפים, לשונית ישנה אחרי עדכון גרסה)
+// והבקשה לא חוזרת לעולם — הדף נשאר על "טוען…" עד רענון. כאן: מגבלת זמן + ניסיון חוזר ישירות מהשרת,
+// ואם גם זה נכשל — שגיאה אמיתית שהמסך יכול להציג עם כפתור "נסו שוב".
+function withTimeout<T>(p: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error('timeout')), ms)
+    p.then((v) => { clearTimeout(t); resolve(v) }, (e) => { clearTimeout(t); reject(e) })
+  })
+}
+async function resilient<T>(first: () => Promise<T>, retry: () => Promise<T>): Promise<T> {
+  try { return await withTimeout(first(), 8000) }
+  catch { return await withTimeout(retry(), 12000) }
+}
+function getDocs<T>(q: Query<T>): Promise<QuerySnapshot<T>> {
+  return resilient(() => fsGetDocs(q), () => getDocsFromServer(q))
+}
+function getDoc<T>(r: DocumentReference<T>): Promise<DocumentSnapshot<T>> {
+  return resilient(() => fsGetDoc(r), () => getDocFromServer(r))
+}
 
 // ========== COLLECTIONS ==========
 const USERS = 'users'

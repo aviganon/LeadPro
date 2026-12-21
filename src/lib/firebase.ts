@@ -1,8 +1,5 @@
 import { initializeApp, getApps, getApp } from 'firebase/app'
-import {
-  getFirestore, initializeFirestore,
-  persistentLocalCache, persistentMultipleTabManager,
-} from 'firebase/firestore'
+import { getFirestore, initializeFirestore, memoryLocalCache } from 'firebase/firestore'
 import { getAuth } from 'firebase/auth'
 import { getStorage } from 'firebase/storage'
 
@@ -18,13 +15,15 @@ const firebaseConfig = {
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig)
 
-// בדפדפן: מטמון מקומי קבוע (IndexedDB) — קריאות חוזרות מיידיות וחוסן בחיבור איטי/מקוטע (חשוב במובייל).
-// בשרת (SSR): Firestore רגיל ללא IndexedDB.
+// בדפדפן: מטמון בזיכרון בלבד. המטמון הקבוע (IndexedDB + ניהול כמה לשוניות) גרם לדפים להיתקע על
+// "טוען…" (נעילת לשונית ישנה / IndexedDB תקוע אחרי עדכון גרסה) עד רענון. זיהוי אוטומטי של long-polling
+// לרשתות/פרוקסי שחוסמים את הערוץ הרגיל. בשרת (SSR): Firestore רגיל.
 function createDb() {
   if (typeof window === 'undefined') return getFirestore(app)
   try {
     return initializeFirestore(app, {
-      localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+      localCache: memoryLocalCache(),
+      experimentalAutoDetectLongPolling: true,
     })
   } catch {
     // אם כבר אותחל (למשל hot-reload) — נשתמש בקיים

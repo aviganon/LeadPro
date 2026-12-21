@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import * as Icons from 'lucide-react'
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react'
+import { LoadFailed } from '@/components/LoadFailed'
 import { SiteHeader, OwlGuide } from '@/components/SiteHeader'
 import { Art, LEVEL_ART, SUBJECT_ART } from '@/components/Art'
 import { LEVEL_THEME } from '@/lib/levelTheme'
@@ -25,6 +26,8 @@ export default function LearnWizard() {
   const [grade, setGrade] = useState<number | null>(null)
   const [subjects, setSubjects] = useState<Subject[]>([])
   const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState(false)
+  const [reloadKey, setReloadKey] = useState(0)
 
   // student path
   const [institutions, setInstitutions] = useState<Institution[]>([])
@@ -67,17 +70,17 @@ export default function LearnWizard() {
   useEffect(() => {
     let active = true
     if (step === 'institution') {
-      getInstitutions().then((d) => { if (active) { setInstitutions(d); setLoading(false) } }).catch(() => { if (active) { setInstitutions([]); setLoading(false) } })
+      getInstitutions().then((d) => { if (active) { setInstitutions(d); setLoadError(false); setLoading(false) } }).catch(() => { if (active) { setInstitutions([]); setLoadError(true); setLoading(false) } })
     } else if (step === 'department' && institutionId) {
-      getDepartments(institutionId).then((d) => { if (active) { setDepartments(d); setLoading(false) } }).catch(() => { if (active) { setDepartments([]); setLoading(false) } })
+      getDepartments(institutionId).then((d) => { if (active) { setDepartments(d); setLoadError(false); setLoading(false) } }).catch(() => { if (active) { setDepartments([]); setLoadError(true); setLoading(false) } })
     } else if (step === 'subject') {
       const loader = level === 'student' && departmentId
         ? getDepartmentSubjects(departmentId, grade ?? 1, semester ?? undefined)
         : level ? getSubjects(level) : Promise.resolve([])
-      loader.then((s) => { if (active) { setSubjects(s); setLoading(false) } }).catch(() => { if (active) { setSubjects([]); setLoading(false) } })
+      loader.then((s) => { if (active) { setSubjects(s); setLoadError(false); setLoading(false) } }).catch(() => { if (active) { setSubjects([]); setLoadError(true); setLoading(false) } })
     }
     return () => { active = false }
-  }, [step, institutionId, departmentId, level, grade, semester])
+  }, [step, institutionId, departmentId, level, grade, semester, reloadKey])
 
   const goBack = () => {
     if (step === 'grade' || step === 'institution') { resetWizard(); setStep('level') }
@@ -180,7 +183,7 @@ export default function LearnWizard() {
         {step === 'institution' && (
           <section>
             {stepTitle(t('learn.chooseInstitution'))}
-            {loading ? <Loading t={t} /> : institutions.length === 0 ? <Empty text={t('learn.noInstitutions')} /> : (
+            {loading ? <Loading t={t} /> : loadError ? <LoadFailed onRetry={() => { setLoadError(false); setLoading(true); setReloadKey((k) => k + 1) }} /> : institutions.length === 0 ? <Empty text={t('learn.noInstitutions')} /> : (
               <div className="mx-auto grid max-w-2xl gap-4 sm:grid-cols-2">
                 {institutions.map((inst, i) => (
                   <button key={inst.id} onClick={() => { setInstitutionId(inst.id); setLoading(true); setStep('department') }}
@@ -201,7 +204,7 @@ export default function LearnWizard() {
         {step === 'department' && (
           <section>
             {stepTitle(t('learn.chooseDepartment'))}
-            {loading ? <Loading t={t} /> : departments.length === 0 ? <Empty text={t('learn.noDepartments')} /> : (
+            {loading ? <Loading t={t} /> : loadError ? <LoadFailed onRetry={() => { setLoadError(false); setLoading(true); setReloadKey((k) => k + 1) }} /> : departments.length === 0 ? <Empty text={t('learn.noDepartments')} /> : (
               <div className="mx-auto grid max-w-2xl gap-4 sm:grid-cols-2">
                 {departments.map((dep, i) => (
                   <button key={dep.id} onClick={() => { setDepartmentId(dep.id); setStep('year') }}
@@ -251,7 +254,7 @@ export default function LearnWizard() {
         {step === 'subject' && (
           <section>
             {stepTitle(isStudio ? 'הקורסים שלך' : t('learn.chooseSubject'))}
-            {loading ? <Loading t={t} /> : visibleSubjects.length === 0 ? <Empty text={t('subject.noContent')} /> : (
+            {loading ? <Loading t={t} /> : loadError ? <LoadFailed onRetry={() => { setLoadError(false); setLoading(true); setReloadKey((k) => k + 1) }} /> : visibleSubjects.length === 0 ? <Empty text={t('subject.noContent')} /> : (
               <div className={`mx-auto grid gap-5 ${isStudio ? 'max-w-3xl sm:grid-cols-2' : 'max-w-4xl sm:grid-cols-2'}`}>
                 {visibleSubjects.map((s, i) => {
                   const art = SUBJECT_ART[s.slug]
