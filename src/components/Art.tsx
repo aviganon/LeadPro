@@ -81,6 +81,7 @@ export const GAME_ART: Record<string, { art: ArtName; emoji: string }> = {
   rhyme: { art: 'ico_game_rhyme', emoji: '🎵' },
   syllable: { art: 'ico_game_syllable', emoji: '👏' },
   story: { art: 'ico_game_story', emoji: '📚' },
+  picmath: { art: 'ico_subj_math', emoji: '🍎' },
   exam: { art: 'ico_game_exam', emoji: '📝' },
   ai: { art: 'ico_game_ai', emoji: '✨' },
 }

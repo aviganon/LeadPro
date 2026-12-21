@@ -359,6 +359,15 @@ export function buildSeedDocs(): SeedDoc[] {
       // משחקים ייעודיים לפי מקצוע
       if (s.id === 'math') {
         docs.push({ collection: 'games', id: `math-g${grade}-memory`, data: { subjectId: 'math', type: 'memory', level: 'elementary', grade, titleHe: 'זיכרון תרגילים', titleEn: 'Math Memory', config: { pairs: mathMemoryPairs(grade) } } })
+        if (grade <= 2) {
+          // חשבון בתמונות — סופרים, מחברים, מחסירים ומשווים ציורים (נוצר אקראית בכל משחק)
+          const max = grade === 1 ? 10 : 20
+          const pm: [string, string, string][] = [['count', 'כמה יש? סופרים ציורים', 'Count the Pictures'], ['add', 'חיבור בתמונות', 'Picture Addition'], ['sub', 'חיסור בתמונות', 'Picture Subtraction'], ['compare', 'איפה יש יותר?', 'Which Has More?']]
+          for (const [op, he, en] of pm) {
+            if (grade === 2 && (op === 'count' || op === 'compare')) continue
+            docs.push({ collection: 'games', id: `math-g${grade}-pic-${op}`, data: { subjectId: 'math', type: 'reading', level: 'elementary', grade, titleHe: he, titleEn: en, config: { mode: 'picmath', op, max } } })
+          }
+        }
         docs.push({ collection: 'games', id: `math-g${grade}-flashcards`, data: { subjectId: 'math', type: 'flashcards', level: 'elementary', grade, titleHe: 'כרטיסיות חשבון', titleEn: 'Math Flashcards', config: { cards: mathCards(grade) } } })
       }
       if (s.id === 'english') {
