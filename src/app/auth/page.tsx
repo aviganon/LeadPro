@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { APP_LOGO, APP_NAME } from '@/lib/constants'
 import { Art } from '@/components/Art'
+import { HeroScene } from '@/components/HeroScene'
 import { syncSessionCookies } from '@/lib/sessionCookieClient'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -87,62 +88,45 @@ function AuthPageContent() {
   ]
 
   return (
-    <div className="min-h-screen flex bg-mesh">
-      {/* Left side - Decorative */}
-      <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden isolate">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/art/hero_port.webp" alt="" className="absolute inset-0 -z-20 h-full w-full object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(29_43_83/0.82)_0%,rgb(29_43_83/0.45)_45%,rgb(29_43_83/0.1)_100%)]" />
-        <div className="absolute bottom-6 left-6 w-40 owl-idle"><Art name="owl_wave" fallback="🦉" className="h-auto w-full" /></div>
+    <div className="relative isolate min-h-screen overflow-hidden flex">
+      {/* האי החי ברקע — כמו בדף הבית */}
+      <HeroScene />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(255_248_236/0.15)_0%,rgb(255_248_236/0.35)_45%,rgb(29_43_83/0.55)_100%)] max-lg:bg-[linear-gradient(180deg,rgb(29_43_83/0.55)_0%,rgb(29_43_83/0.15)_35%,rgb(255_248_236/0.2)_100%)]" />
 
-        <div className="relative z-10 flex flex-col justify-center px-12 text-white">
-          <Link href="/" className="flex items-center gap-3 mb-12">
-            <img
-              src={APP_LOGO}
-              alt={`${APP_NAME} Logo`}
-              className="w-14 h-14 rounded-2xl shadow-lg object-cover"
-              width={56}
-              height={56}
-            />
-            <span className="text-2xl font-bold font-display">{APP_NAME}</span>
+      {/* צד המסר (בדסקטופ — מימין, על האי) */}
+      <div className="hidden lg:flex lg:w-1/2 relative">
+        <div className="relative z-10 flex flex-col justify-center px-14 text-white [text-shadow:0_2px_14px_rgb(29_43_83/0.6)]">
+          <Link href="/" className="flex items-center gap-3 mb-10">
+            <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-14 h-14 rounded-2xl shadow-lg object-cover bg-white" width={56} height={56} />
+            <span className="text-3xl font-bold font-display">{APP_NAME}</span>
           </Link>
-
-          <h1 className="text-4xl font-bold mb-4 leading-tight font-display">
-            לומדים עד הפסגה 🏔️
-          </h1>
-
-          <p className="text-xl text-white/80 mb-8 max-w-md">
-            התחברות אופציונלית — היא רק שומרת את ההתקדמות, הנקודות וההישגים שלך.
-          </p>
-
-          <div className="space-y-4">
+          <h1 className="text-5xl font-black mb-4 leading-tight font-display">לומדים<br /><span className="text-[var(--sun)]">עד הפסגה</span> 🏔️</h1>
+          <p className="text-xl text-white/90 mb-8 max-w-md">התחברות אופציונלית — היא רק שומרת את ההתקדמות, הכוכבים וההישגים שלך בכל מכשיר.</p>
+          <div className="space-y-3">
             {features.map((feature, i) => (
-              <div key={i} className="flex items-center gap-3 text-white/90">
-                <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
-                  <feature.icon className="w-5 h-5" />
-                </div>
-                <span>{feature.text}</span>
+              <div key={i} className="rise flex w-fit items-center gap-3 rounded-2xl bg-[rgb(29_43_83/0.35)] px-4 py-2.5 text-white backdrop-blur-sm [text-shadow:none]" style={{ '--i': i } as React.CSSProperties}>
+                <div className="w-9 h-9 rounded-xl bg-[var(--sun)] text-[var(--ink)] flex items-center justify-center"><feature.icon className="w-5 h-5" /></div>
+                <span className="font-medium">{feature.text}</span>
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      {/* Right side - Form */}
-      <div className="flex-1 flex items-center justify-center p-8">
-        <div className="w-full max-w-md animate-scale-in">
-          <Link href="/" className="lg:hidden flex items-center gap-2 mb-8 justify-center">
-            <img
-              src={APP_LOGO}
-              alt={`${APP_NAME} Logo`}
-              className="w-12 h-12 rounded-2xl shadow-md object-cover"
-              width={48}
-              height={48}
-            />
-            <span className="text-xl font-bold gradient-text font-display">{APP_NAME}</span>
+      {/* הטופס */}
+      <div className="flex-1 flex items-center justify-center p-5 sm:p-8">
+        <div className="relative w-full max-w-md animate-scale-in pt-24">
+          <Link href="/" className="lg:hidden absolute top-0 inset-x-0 flex items-center gap-2 justify-center text-white [text-shadow:0_2px_10px_rgb(29_43_83/0.7)]">
+            <img src={APP_LOGO} alt={`${APP_NAME} Logo`} className="w-11 h-11 rounded-2xl shadow-md object-cover bg-white" width={44} height={44} />
+            <span className="text-2xl font-bold font-display">{APP_NAME}</span>
           </Link>
 
-          <Card>
+          {/* ינשופי מציץ מעל הכרטיס — תנוחה לפי המצב */}
+          <div className="pointer-events-none absolute -top-2 left-4 z-20 w-28 sm:w-32 owl-idle max-lg:top-10 max-lg:w-24">
+            <Art key={mode} name={mode === 'signup' ? 'owl_cheer' : mode === 'reset' ? 'owl_think' : 'owl_wave'} fallback="🦉" className="owl-hop h-auto w-full" />
+          </div>
+
+          <Card className="relative z-10 bg-[var(--paper)]/95 backdrop-blur-md shadow-[0_6px_0_#EADFC8,0_30px_60px_-20px_rgb(29_43_83/0.55)]">
             <CardHeader className="text-center pb-2">
               <CardTitle className="text-2xl font-display">
                 {mode === 'login' && 'ברוכים השבים! 👋'}
@@ -158,7 +142,7 @@ function AuthPageContent() {
 
             <CardContent className="pt-4">
               {mode !== 'reset' && (
-                <div className="flex p-1 bg-muted rounded-xl mb-6">
+                <div className="flex p-1.5 bg-[#F3EAD8] rounded-2xl mb-6 shadow-[inset_0_2px_4px_rgb(29_43_83/0.08)]">
                   <button
                     onClick={() => setMode('login')}
                     className={`flex-1 py-2.5 px-4 rounded-lg text-sm font-medium transition-all ${
@@ -289,8 +273,8 @@ function AuthPageContent() {
             </CardContent>
           </Card>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            <Link href="/learn" className="text-primary hover:underline font-medium">
+          <p className="text-center text-sm mt-5">
+            <Link href="/learn" className="inline-flex rounded-full bg-[var(--paper)]/90 px-5 py-2.5 font-bold text-[var(--plum)] shadow-lg backdrop-blur-sm hover:bg-[var(--paper)]">
               דלגו והמשיכו ללמוד בלי חשבון →
             </Link>
           </p>
