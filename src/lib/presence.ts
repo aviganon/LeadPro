@@ -2,15 +2,24 @@ import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from './firebase'
 import { getDeviceId } from './device'
 
-/** שולח "פעימת לב" לשרת — מסמן שהמשתמש מחובר עכשיו. */
+/** שולח "פעימת לב" לשרת — מסמן שהמשתמש מחובר עכשיו ומזין את מאגר הביקורים. */
 export async function sendHeartbeat(name: string | null, page: string): Promise<void> {
   try {
+    const ctx =
+      typeof window !== 'undefined'
+        ? {
+            referrer: document.referrer || '',
+            lang: navigator.language || '',
+            tz: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+            screen: `${window.screen?.width ?? 0}x${window.screen?.height ?? 0}`,
+          }
+        : {}
     await fetch('/api/presence', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       keepalive: true,
-      body: JSON.stringify({ deviceId: getDeviceId(), name, page }),
+      body: JSON.stringify({ deviceId: getDeviceId(), name, page, ...ctx }),
     })
   } catch { /* ignore */ }
 }

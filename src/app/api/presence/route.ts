@@ -3,6 +3,10 @@ import { FieldValue } from 'firebase-admin/firestore'
 import { getAdminAuth, getAdminFirestore } from '@/lib/firebaseAdmin'
 import { decodeSessionCookieToken } from '@/lib/sessionCookieCodec'
 import { rateLimitCheck, rateLimitResponse } from '@/lib/rateLimit'
+import { parseUA } from '@/lib/ua'
+
+// פער זמן שמעליו פעימת לב נחשבת לביקור חדש (ולא המשך של הקיים).
+const SESSION_GAP_MS = 10 * 60 * 1000
 
 // POST /api/presence — פעימת לב לנוכחות בזמן אמת. ציבורי (אנונימי לפי מזהה מכשיר),
 // משתמש מחובר מסומן "מאומת". נכתב בשרת (Admin SDK).
@@ -37,15 +41,62 @@ export async function POST(req: NextRequest) {
 
   const key = (userId ?? deviceId).replace(/[^a-zA-Z0-9_:.\-]/g, '_').slice(0, 200)
 
+  // הקשר נוסף לרישום הביקור (מאיפה, איזה מכשיר, איזו שפה/אזור)
+  const { device, browser, os } = parseUA(req.headers.get('user-agent') || '')
+  const referrer = (body as { referrer?: string }).referrer?.toString().slice(0, 200) || ''
+  const lang = (body as { lang?: string }).lang?.toString().slice(0, 20) || ''
+  const tz = (body as { tz?: string }).tz?.toString().slice(0, 40) || ''
+  const screen = (body as { screen?: string }).screen?.toString().slice(0, 15) || ''
+
   try {
-    await getAdminFirestore().collection('presence').doc(key).set({
+    const db = getAdminFirestore()
+    const presenceRef = db.collection('presence').doc(key)
+    const prevSnap = await presenceRef.get()
+    const prev = prevSnap.exists ? (prevSnap.data() as { lastSeen?: { toMillis?: () => number }; visitId?: string }) : null
+    const nowMs = Date.now()
+    const prevLastMs = prev?.lastSeen?.toMillis ? prev.lastSeen.toMillis() : 0
+
+    // המשך ביקור קיים אם הפעימה האחרונה הייתה לאחרונה; אחרת — ביקור חדש.
+    let visitId = prev?.visitId
+    const continuing = !!visitId && prevLastMs > 0 && nowMs - prevLastMs < SESSION_GAP_MS
+
+    if (continuing && visitId) {
+      await db.collection('visits').doc(visitId).set({
+        lastSeen: FieldValue.serverTimestamp(),
+        endedAtMs: nowMs,
+        beats: FieldValue.increment(1),
+        pages: FieldValue.arrayUnion(page),
+      }, { merge: true })
+    } else {
+      const ref = db.collection('visits').doc()
+      visitId = ref.id
+      await ref.set({
+        key,
+        userId: userId ?? null,
+        verified: !!userId,
+        name: clientName || null,
+        startedAt: FieldValue.serverTimestamp(),
+        startedAtMs: nowMs,
+        lastSeen: FieldValue.serverTimestamp(),
+        endedAtMs: nowMs,
+        beats: 1,
+        firstPage: page,
+        pages: [page],
+        device, browser, os, lang, tz, screen, referrer, ip,
+        day: new Date(nowMs).toISOString().slice(0, 10),
+      })
+    }
+
+    await presenceRef.set({
       deviceId,
       userId: userId ?? null,
       verified: !!userId,
       name: clientName || null,
       page,
+      visitId,
       lastSeen: FieldValue.serverTimestamp(),
     }, { merge: true })
+
     return NextResponse.json({ ok: true })
   } catch (e) {
     console.error('presence POST', e)

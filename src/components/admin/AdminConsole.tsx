@@ -23,6 +23,7 @@ import {
   getGames, getQuestions, getMaterials,
 } from '@/lib/db'
 import { OnlinePanel } from '@/components/admin/OnlinePanel'
+import { AnalyticsPanel } from '@/components/admin/AnalyticsPanel'
 import { ReportsPanel } from '@/components/admin/ReportsPanel'
 import { LEVELS } from '@/lib/constants'
 import { SHENKAR_BINYAN_COURSES } from '@/lib/shenkarCourses'
@@ -217,11 +218,17 @@ export function AdminConsole() {
 
       <AiCostPanel aggregate={aggregate} />
 
-      <Tabs defaultValue="content">
+      <Tabs defaultValue="analytics">
         <TabsList>
+          <TabsTrigger value="analytics">אנליטיקס</TabsTrigger>
           <TabsTrigger value="content">מבנה ותוכן</TabsTrigger>
           <TabsTrigger value="users">משתמשים</TabsTrigger>
         </TabsList>
+
+        {/* ===== ANALYTICS ===== */}
+        <TabsContent value="analytics" className="pt-4">
+          <AnalyticsPanel />
+        </TabsContent>
 
         {/* ===== CONTENT / STRUCTURE ===== */}
         <TabsContent value="content" className="pt-4">
