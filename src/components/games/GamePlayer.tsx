@@ -21,6 +21,20 @@ import { useState } from 'react'
 import { CertificateDialog, crossedMilestone } from '@/components/Certificate'
 import { getStars } from '@/lib/localProgress'
 
+/** הסבר קצר לפי מקצוע/כיתה: מה מתאימים במשחק הזיכרון ומה שואלים בכרטיסיות. */
+function pairHints(game: Game): { memory: string; ask: string } {
+  const g = game.grade ?? 0
+  switch (game.subjectId) {
+    case 'math': case 'math-middle': return { memory: 'מִצְאוּ כָּל תַּרְגִּיל וְאֶת הַתְּשׁוּבָה שֶׁלּוֹ', ask: 'כַּמָּה זֶה?' }
+    case 'english': return { memory: 'מִצְאוּ כָּל מִלָּה בְּאַנְגְּלִית וְאֶת הַתַּרְגּוּם שֶׁלָּהּ', ask: 'מָה הַתַּרְגּוּם?' }
+    case 'hebrew':
+      if (g >= 1 && g <= 3) return { memory: 'מִצְאוּ כָּל מִלָּה וְאֶת הַהֵפֶךְ שֶׁלָּהּ', ask: 'מָה הַהֵפֶךְ?' }
+      return { memory: 'מצאו כל מילה או ביטוי ואת הפירוש שלהם', ask: 'מה הפירוש?' }
+    case 'science': return { memory: 'מצאו כל מושג ואת ההסבר שלו', ask: 'מה מתאים?' }
+    default: return { memory: 'מצאו כל מושג ואת ההסבר שלו', ask: 'מה התשובה?' }
+  }
+}
+
 /**
  * מציג משחק לפי הסוג שלו. תצורת המשחק נשמרת ב-game.config:
  * - quiz: { questions?: Question[] } (אם ריק — משתמש במאגר השאלות של המקצוע)
@@ -63,12 +77,14 @@ function GamePlayerInner({ game, questionBank, onMilestone }: { game: Game; ques
 
   if (game.type === 'flashcards') {
     const cards = (config.cards as FlashCard[] | undefined) ?? []
-    return <Flashcards cards={cards} />
+    const ask = (config.ask as string | undefined) ?? pairHints(game).ask
+    return <Flashcards cards={cards} ask={ask} onComplete={finish} />
   }
 
   if (game.type === 'memory') {
     const pairs = (config.pairs as MemoryPair[] | undefined) ?? []
-    return <Memory pairs={pairs} onComplete={finish} />
+    const hint = (config.hint as string | undefined) ?? pairHints(game).memory
+    return <Memory pairs={pairs} hint={hint} onComplete={finish} />
   }
 
   if (game.type === 'reading') {
