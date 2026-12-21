@@ -3,6 +3,9 @@
 // כל פריט מקבל מזהה דטרמיניסטי כדי שזריעה חוזרת לא תיצור כפילויות.
 
 import { READING_CATEGORIES, READING_SENTENCES, RHYME_GROUPS, SYLLABLE_WORDS } from './readingContent'
+import { ENGLISH_VOCAB, ENGLISH_GRAMMAR } from './content/englishBank'
+import { SCIENCE_BANK, SCIENCE_CARDS } from './content/scienceBank'
+import { HEBREW_BANK, HEBREW_CARDS } from './content/hebrewBank'
 
 export interface SeedDoc {
   collection: 'subjects' | 'topics' | 'questions' | 'games' | 'materials' | 'institutions' | 'departments'
@@ -37,6 +40,17 @@ function numMc(correct: number): { options: string[]; answer: string } {
 function textMc(correct: string, distractors: string[]): { options: string[]; answer: string } {
   const opts = shuffle([correct, ...shuffle(distractors).slice(0, 3)])
   return { options: opts, answer: correct }
+}
+
+/** מאחד שאלות קיימות + שאלות מהמאגר, בלי כפילויות לפי נוסח השאלה. */
+function mergeQs(base: Q[], extra: Q[]): Q[] {
+  const seen = new Set(base.map((q) => q.prompt.trim()))
+  return [...base, ...extra.filter((q) => !seen.has(q.prompt.trim()))]
+}
+
+/** שאלה ממאגר תוכן מאומת (content/*Bank.ts) → שאלת חידון. */
+function fromBank(q: { prompt: string; correct: string; wrong: string[]; explanation?: string; difficulty: Diff }): Q {
+  return { prompt: q.prompt, ...textMc(q.correct, q.wrong), explanation: q.explanation, difficulty: q.difficulty }
 }
 
 // ============================ מתמטיקה ============================
@@ -181,22 +195,21 @@ function mathMemoryPairs(grade: number): { a: string; b: string }[] {
 }
 
 // ============================ אנגלית ============================
-const VOCAB: Record<number, { en: string; he: string }[]> = {
-  1: [{ en: 'cat', he: 'חתול' }, { en: 'dog', he: 'כלב' }, { en: 'sun', he: 'שמש' }, { en: 'red', he: 'אדום' }, { en: 'blue', he: 'כחול' }, { en: 'one', he: 'אחד' }, { en: 'two', he: 'שתיים' }, { en: 'ball', he: 'כדור' }],
-  2: [{ en: 'apple', he: 'תפוח' }, { en: 'water', he: 'מים' }, { en: 'house', he: 'בית' }, { en: 'tree', he: 'עץ' }, { en: 'green', he: 'ירוק' }, { en: 'big', he: 'גדול' }, { en: 'small', he: 'קטן' }, { en: 'hand', he: 'יד' }],
-  3: [{ en: 'school', he: 'בית ספר' }, { en: 'friend', he: 'חבר' }, { en: 'book', he: 'ספר' }, { en: 'happy', he: 'שמח' }, { en: 'family', he: 'משפחה' }, { en: 'food', he: 'אוכל' }, { en: 'day', he: 'יום' }, { en: 'night', he: 'לילה' }],
-  4: [{ en: 'beautiful', he: 'יפה' }, { en: 'because', he: 'בגלל' }, { en: 'together', he: 'ביחד' }, { en: 'animal', he: 'חיה' }, { en: 'morning', he: 'בוקר' }, { en: 'teacher', he: 'מורה' }, { en: 'play', he: 'לשחק' }, { en: 'read', he: 'לקרוא' }],
-  5: [{ en: 'important', he: 'חשוב' }, { en: 'different', he: 'שונה' }, { en: 'weather', he: 'מזג אוויר' }, { en: 'country', he: 'מדינה' }, { en: 'language', he: 'שפה' }, { en: 'travel', he: 'לטייל' }, { en: 'remember', he: 'לזכור' }, { en: 'usually', he: 'בדרך כלל' }],
-  6: [{ en: 'environment', he: 'סביבה' }, { en: 'experience', he: 'ניסיון' }, { en: 'knowledge', he: 'ידע' }, { en: 'opinion', he: 'דעה' }, { en: 'decide', he: 'להחליט' }, { en: 'describe', he: 'לתאר' }, { en: 'although', he: 'למרות' }, { en: 'available', he: 'זמין' }],
-}
+// 30 מילים לכיתה + שאלות דקדוק — מאגר מאומת ב-content/englishBank.ts
+const VOCAB: Record<number, { en: string; he: string }[]> = ENGLISH_VOCAB
 function englishQuestions(grade: number): Q[] {
   const words = VOCAB[grade] ?? VOCAB[3]
-  const allHe = Object.values(VOCAB).flat().map((w) => w.he)
-  return words.map((w, i) => {
-    const distractors = shuffle(allHe.filter((h) => h !== w.he)).slice(0, 3)
-    const { options, answer } = textMc(w.he, distractors)
-    return { prompt: `What does "${w.en}" mean?`, options, answer, explanation: `${w.en} = ${w.he}`, difficulty: (i < 3 ? 1 : i < 6 ? 2 : 3) as Diff }
-  })
+  // מסיחים רק מאותה כיתה — במאגר כל תרגום ייחודי בתוך כיתה, כך שאין "שתי תשובות נכונות"
+  const gradeHe = words.map((w) => w.he)
+  const third = Math.ceil(words.length / 3)
+  const vocabQs: Q[] = words.map((w, i) => ({
+    prompt: `What does "${w.en}" mean?`,
+    ...textMc(w.he, gradeHe.filter((h) => h !== w.he)),
+    explanation: `${w.en} = ${w.he}`,
+    difficulty: (i < third ? 1 : i < 2 * third ? 2 : 3) as Diff,
+  }))
+  const grammarQs: Q[] = (ENGLISH_GRAMMAR[grade as 1] ?? []).map((q) => fromBank(q))
+  return [...vocabQs, ...grammarQs]
 }
 
 // ============================ עברית ============================
@@ -311,8 +324,8 @@ interface SubjectSeed {
 const SUBJECTS: SubjectSeed[] = [
   { id: 'math', slug: 'math', nameHe: 'חשבון', nameEn: 'Math', icon: 'Calculator', color: '#7C3AED', order: 1, qgen: mathQuestions },
   { id: 'english', slug: 'english', nameHe: 'אנגלית', nameEn: 'English', icon: 'Languages', color: '#06B6D4', order: 2, qgen: englishQuestions },
-  { id: 'hebrew', slug: 'hebrew', nameHe: 'עברית', nameEn: 'Hebrew', icon: 'BookA', color: '#EC4899', order: 3, qgen: (g) => HEBREW[g] ?? [] },
-  { id: 'science', slug: 'science', nameHe: 'מדע', nameEn: 'Science', icon: 'FlaskConical', color: '#22C55E', order: 4, qgen: (g) => SCIENCE[g] ?? [] },
+  { id: 'hebrew', slug: 'hebrew', nameHe: 'עברית', nameEn: 'Hebrew', icon: 'BookA', color: '#EC4899', order: 3, qgen: (g) => mergeQs(HEBREW[g] ?? [], (HEBREW_BANK[g as 1] ?? []).map(fromBank)) },
+  { id: 'science', slug: 'science', nameHe: 'מדע', nameEn: 'Science', icon: 'FlaskConical', color: '#22C55E', order: 4, qgen: (g) => mergeQs(SCIENCE[g] ?? [], (SCIENCE_BANK[g as 1] ?? []).map(fromBank)) },
 ]
 
 export function buildSeedDocs(): SeedDoc[] {
@@ -349,7 +362,26 @@ export function buildSeedDocs(): SeedDoc[] {
       if (s.id === 'english') {
         const vocab = VOCAB[grade] ?? VOCAB[3]
         docs.push({ collection: 'games', id: `english-g${grade}-flashcards`, data: { subjectId: 'english', type: 'flashcards', level: 'elementary', grade, titleHe: 'כרטיסיות מילים', titleEn: 'Word Flashcards', config: { cards: vocab.map((w) => ({ front: w.en, back: w.he })) } } })
-        docs.push({ collection: 'games', id: `english-g${grade}-memory`, data: { subjectId: 'english', type: 'memory', level: 'elementary', grade, titleHe: 'זיכרון מילים', titleEn: 'Word Memory', config: { pairs: vocab.map((w) => ({ a: w.en, b: w.he })) } } })
+        // זיכרון — 8 זוגות (30 זוגות = 60 קלפים, יותר מדי למסך אחד)
+        docs.push({ collection: 'games', id: `english-g${grade}-memory`, data: { subjectId: 'english', type: 'memory', level: 'elementary', grade, titleHe: 'זיכרון מילים', titleEn: 'Word Memory', config: { pairs: shuffle(vocab).slice(0, 8).map((w) => ({ a: w.en, b: w.he })) } } })
+      }
+      if (s.id === 'science') {
+        const cards = SCIENCE_CARDS[grade as 1] ?? []
+        docs.push({ collection: 'games', id: `science-g${grade}-flashcards`, data: { subjectId: 'science', type: 'flashcards', level: 'elementary', grade, titleHe: 'כרטיסיות מדע', titleEn: 'Science Flashcards', config: { cards } } })
+        docs.push({ collection: 'games', id: `science-g${grade}-memory`, data: { subjectId: 'science', type: 'memory', level: 'elementary', grade, titleHe: 'זיכרון מושגים', titleEn: 'Concept Memory', config: { pairs: shuffle(cards).slice(0, 8).map((c) => ({ a: c.front, b: c.back })) } } })
+      }
+      if (s.id === 'hebrew') {
+        const cards = HEBREW_CARDS[grade as 1] ?? []
+        const memTitle = grade <= 3 ? 'זיכרון הפכים' : grade === 4 ? 'זיכרון מילים נרדפות' : 'זיכרון מילים ופירושים'
+        docs.push({ collection: 'games', id: `hebrew-g${grade}-flashcards`, data: { subjectId: 'hebrew', type: 'flashcards', level: 'elementary', grade, titleHe: 'כרטיסיות מילים', titleEn: 'Word Flashcards', config: { cards } } })
+        docs.push({ collection: 'games', id: `hebrew-g${grade}-memory`, data: { subjectId: 'hebrew', type: 'memory', level: 'elementary', grade, titleHe: memTitle, titleEn: 'Word Memory', config: { pairs: shuffle(cards).slice(0, 8).map((c) => ({ a: c.front, b: c.back })) } } })
+      }
+      // עברית כיתה ב' — גם הם קוראים מתחילים: משחקי המשפטים המנוקדים
+      if (s.id === 'hebrew' && grade === 2) {
+        docs.push({ collection: 'games', id: 'hebrew-g2-read-sentence', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'משפט ← תמונה', titleEn: 'Sentence to Picture', config: { mode: 'sentence', sentences: READING_SENTENCES } } })
+        docs.push({ collection: 'games', id: 'hebrew-g2-read-cloze', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'השלמת משפט', titleEn: 'Complete the Sentence', config: { mode: 'cloze', sentences: READING_SENTENCES } } })
+        docs.push({ collection: 'games', id: 'hebrew-g2-read-order', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'סדר את המשפט', titleEn: 'Order the Sentence', config: { mode: 'order', sentences: READING_SENTENCES } } })
+        docs.push({ collection: 'games', id: 'hebrew-g2-read-rhyme', data: { subjectId: 'hebrew', type: 'reading', level: 'elementary', grade, titleHe: 'חרוזים', titleEn: 'Rhymes', config: { mode: 'rhyme', groups: RHYME_GROUPS.map((words) => ({ words })) } } })
       }
       // עברית כיתה א' — משחקי לימוד קריאה עם ניקוד (מילים + תמונות)
       if (s.id === 'hebrew' && grade === 1) {
