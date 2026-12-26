@@ -17,7 +17,8 @@ import { addStars, addQuizResult, recordPlayDay } from '@/lib/localProgress'
 import { incrementUserStars } from '@/lib/db'
 import { useAuth } from '@/context/AuthContext'
 import { toast } from 'sonner'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { track } from '@/lib/track'
 import { CertificateDialog, crossedMilestone } from '@/components/Certificate'
 import { getStars } from '@/lib/localProgress'
 
@@ -44,9 +45,22 @@ function pairHints(game: Game): { memory: string; ask: string } {
 export function GamePlayer(props: { game: Game; questionBank: Question[] }) {
   const { user } = useAuth()
   const [cert, setCert] = useState<number | null>(null)
+  // מעקב: התחלת משחק, סיום (עם ניקוד) או נטישה באמצע — כדי לראות בניהול איפה ילדים נתקעים
+  const startedAt = useRef(0)
+  const ended = useRef(false)
+  const { id: gid, titleHe, subjectId, grade } = props.game
+  useEffect(() => {
+    startedAt.current = Date.now(); ended.current = false
+    track({ t: 'game_start', g: gid, n: titleHe ?? '', s: subjectId ?? '', gr: grade })
+    return () => { if (!ended.current) track({ t: 'game_quit', g: gid, sec: Math.round((Date.now() - startedAt.current) / 1000) }, { now: true }) }
+  }, [gid, titleHe, subjectId, grade])
+  const onEnd = (c: number, of: number, sc: number) => {
+    ended.current = true
+    track({ t: 'game_end', g: gid, c, of, sc, sec: Math.round((Date.now() - startedAt.current) / 1000) }, { now: true })
+  }
   return (
     <>
-      <GamePlayerInner {...props} onMilestone={setCert} />
+      <GamePlayerInner {...props} onMilestone={setCert} onEnd={onEnd} />
       {cert !== null && (
         <CertificateDialog open onOpenChange={(v) => { if (!v) setCert(null) }} milestone={cert} defaultName={user?.name?.split(' ')[0]} />
       )}
@@ -54,13 +68,14 @@ export function GamePlayer(props: { game: Game; questionBank: Question[] }) {
   )
 }
 
-function GamePlayerInner({ game, questionBank, onMilestone }: { game: Game; questionBank: Question[]; onMilestone: (m: number) => void }) {
+function GamePlayerInner({ game, questionBank, onMilestone, onEnd }: { game: Game; questionBank: Question[]; onMilestone: (m: number) => void; onEnd: (c: number, of: number, sc: number) => void }) {
   const config = game.config ?? {}
   const { user } = useAuth()
 
   // סיום משחק → צובר נקודות לארנק הכוכבים המתמשך + מעדכן התקדמות במקצוע.
   // אם המשתמש מחובר — מסנכרן את הכוכבים גם לחשבון ב-Firestore (נשמר בין מכשירים).
   const finish = (correct: number, total: number, score: number) => {
+    onEnd(correct, total, score)
     const before = getStars()
     const after = addStars(score)
     const m = crossedMilestone(before, after)

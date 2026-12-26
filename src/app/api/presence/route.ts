@@ -10,6 +10,27 @@ const SESSION_GAP_MS = 10 * 60 * 1000
 // רובוטים של מנועי חיפוש מריצים JavaScript ושולחים פעימות — לא סופרים אותם כמבקרים.
 const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|python-requests|curl|wget/i
 
+// אירועים מהדפדפן (מעבר דף / משחק / שגיאה) — מסננים לשדות ידועים בלבד ומגבילים גודל.
+const EVENT_TYPES = new Set(['page', 'game_start', 'game_end', 'game_quit', 'error'])
+const MAX_EVENTS_PER_BEAT = 25
+const MAX_EVENTS_PER_VISIT = 400
+type CleanEvent = Record<string, string | number>
+function cleanEvents(raw: unknown): CleanEvent[] {
+  if (!Array.isArray(raw)) return []
+  const out: CleanEvent[] = []
+  for (const e of raw.slice(0, MAX_EVENTS_PER_BEAT)) {
+    if (!e || typeof e !== 'object') continue
+    const r = e as Record<string, unknown>
+    const t = String(r.t ?? '')
+    if (!EVENT_TYPES.has(t)) continue
+    const ev: CleanEvent = { t, at: Math.min(Date.now(), Math.max(0, Number(r.at) || Date.now())) }
+    for (const k of ['p', 'g', 'n', 's', 'm']) if (r[k] != null) ev[k] = String(r[k]).slice(0, k === 'm' ? 160 : 80)
+    for (const k of ['gr', 'c', 'of', 'sc', 'sec']) if (r[k] != null && Number.isFinite(Number(r[k]))) ev[k] = Math.round(Number(r[k]))
+    out.push(ev)
+  }
+  return out
+}
+
 // POST /api/presence — פעימת לב לנוכחות בזמן אמת. ציבורי (אנונימי לפי מזהה מכשיר),
 // משתמש מחובר מסומן "מאומת". נכתב בשרת (Admin SDK).
 export async function POST(req: NextRequest) {
@@ -18,7 +39,7 @@ export async function POST(req: NextRequest) {
   const rl = await rateLimitCheck(ip, 'presence')
   if (!rl.ok) return rateLimitResponse(rl)
 
-  let body: { deviceId?: string; name?: string; page?: string }
+  let body: { deviceId?: string; name?: string; page?: string; events?: unknown }
   try {
     body = await req.json()
   } catch {
@@ -51,6 +72,9 @@ export async function POST(req: NextRequest) {
   const tz = (body as { tz?: string }).tz?.toString().slice(0, 40) || ''
   const screen = (body as { screen?: string }).screen?.toString().slice(0, 15) || ''
   const internal = (body as { internal?: boolean }).internal === true
+  const events = cleanEvents(body.events)
+  const errCount = events.filter((e) => e.t === 'error').length
+  const gameEnds = events.filter((e) => e.t === 'game_end').length
 
   try {
     const db = getAdminFirestore()
@@ -65,12 +89,24 @@ export async function POST(req: NextRequest) {
     const continuing = !!visitId && prevLastMs > 0 && nowMs - prevLastMs < SESSION_GAP_MS
 
     if (continuing && visitId) {
-      await db.collection('visits').doc(visitId).set({
+      const vref = db.collection('visits').doc(visitId)
+      const upd: Record<string, unknown> = {
         lastSeen: FieldValue.serverTimestamp(),
         endedAtMs: nowMs,
         beats: FieldValue.increment(1),
         pages: FieldValue.arrayUnion(page),
-      }, { merge: true })
+        lastPage: page,
+      }
+      if (events.length) {
+        const cur = ((await vref.get()).get('eventCount') as number | undefined) ?? 0
+        if (cur < MAX_EVENTS_PER_VISIT) {
+          upd.events = FieldValue.arrayUnion(...events)
+          upd.eventCount = FieldValue.increment(events.length)
+          if (errCount) upd.errors = FieldValue.increment(errCount)
+          if (gameEnds) upd.gamesDone = FieldValue.increment(gameEnds)
+        }
+      }
+      await vref.set(upd, { merge: true })
     } else {
       const ref = db.collection('visits').doc()
       visitId = ref.id
@@ -85,7 +121,12 @@ export async function POST(req: NextRequest) {
         endedAtMs: nowMs,
         beats: 1,
         firstPage: page,
+        lastPage: page,
         pages: [page],
+        events,
+        eventCount: events.length,
+        errors: errCount,
+        gamesDone: gameEnds,
         device, browser, os, lang, tz, screen, referrer, ip, internal,
         day: new Date(nowMs).toISOString().slice(0, 10),
       })

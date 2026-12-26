@@ -1,6 +1,7 @@
 import { collection, onSnapshot } from 'firebase/firestore'
 import { db } from './firebase'
 import { getDeviceId } from './device'
+import { drainEvents } from './track'
 
 /** שולח "פעימת לב" לשרת — מסמן שהמשתמש מחובר עכשיו ומזין את מאגר הביקורים. */
 export async function sendHeartbeat(name: string | null, page: string): Promise<void> {
@@ -21,7 +22,7 @@ export async function sendHeartbeat(name: string | null, page: string): Promise<
       headers: { 'Content-Type': 'application/json' },
       credentials: 'same-origin',
       keepalive: true,
-      body: JSON.stringify({ deviceId: getDeviceId(), name, page, ...ctx }),
+      body: JSON.stringify({ deviceId: getDeviceId(), name, page, ...ctx, events: drainEvents() }),
     })
   } catch { /* ignore */ }
 }
